@@ -1,0 +1,13 @@
+Options -Indexes
+DirectoryIndex index.html
+<FilesMatch "\.(sqlite|db|md|src\.html)$">
+  Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+<IfModule mod_headers.c>
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "same-origin"
+</IfModule>
