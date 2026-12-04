@@ -92,7 +92,7 @@ switch ($a) {
 
   case 'push_token':
     csrf(); $u = need($db, ['ad']); $t = (string)settings($db)['push_token'];
-    if ($t === '' || !empty(body()['new'])) { $t = bin2hex(random_bytes(24)); setSetting($db, 'push_token', $t); }
+    $bb = body(); if (isset($bb['set']) && preg_match('/^[a-f0-9]{48}$/', (string)$bb['set'])) { $t = $bb['set']; setSetting($db, 'push_token', $t); } elseif ($t === '' || !empty($bb['new'])) { $t = bin2hex(random_bytes(24)); setSetting($db, 'push_token', $t); }
     out(['push_url' => 'https://' . ($_SERVER['HTTP_HOST'] ?? 'call.leadpartner.ch') . '/api.php?a=sheet_push&token=' . $t]);
 
   case 'mcp_info':
