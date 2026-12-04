@@ -150,7 +150,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
   <a href="#admin" data-v="admin" data-r="ad"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg><span>Pilotage</span></a>
   <a href="#dossiers" data-v="dossiers" data-r="ad"><svg viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v14H4z"/></svg><span>Dossiers</span><em class="cnt" id="n-late"></em></a>
   <a href="#equipe" data-v="equipe" data-r="ad"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/></svg><span>Équipe</span></a>
-  <a href="#import" data-v="import" data-r="ad"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span>Importer des leads</span></a>
+  <a href="#import" data-v="import" data-r="ad"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span>Sources de leads</span></a>
   <div class="who"><div class="av" id="av"></div><div style="flex:1;min-width:0"><b id="wname" style="font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><small id="wrole"></small></div><button id="logout" title="Se déconnecter" aria-label="Se déconnecter" style="min-height:32px;padding:0 8px;box-shadow:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg></button></div>
 </nav>
 <div><div class="top"><input id="gq" type="search" placeholder="Rechercher un lead" aria-label="Rechercher un lead"><button class="p" data-go="leads" id="topgo">Lancer la session d'appels</button></div>
@@ -172,7 +172,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 </section>
 
 <section class="view" id="v-leads">
-  <div class="head"><div><h1>Leads à appeler</h1><p id="l-count"></p></div><button class="p" id="next">Appeler le lead suivant</button></div>
+  <div class="head"><div><h1>Leads à appeler</h1><p id="l-count"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="sh-quick" hidden>Synchroniser le Sheet</button><button class="p" id="next">Appeler le lead suivant</button></div></div>
   <div id="l-list">
     <div class="filters"><input id="q" type="search" placeholder="Rechercher un nom, un numéro, une ville" aria-label="Rechercher">
       <select id="fs" aria-label="Filtrer par statut"></select></div>
@@ -293,7 +293,12 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 </section>
 
 <section class="view" id="v-import">
-  <div class="head"><div><h1>Importer des leads</h1><p>Colle les lignes depuis ton Sheet : Nom, Prénom, Téléphone, E-mail, Ville, Âge, Années en Suisse, Source</p></div></div>
+  <div class="head"><div><h1>Sources de leads</h1><p>Lie un Google Sheet : les nouveaux leads arrivent automatiquement dans Leads à appeler (toutes les 5 minutes), sans doublon de numéro.</p></div></div>
+  <div class="card" style="margin-bottom:12px"><h2>Google Sheet lié</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sh-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0" style="flex:1 1 360px"><button class="p" id="sh-go">Lier et synchroniser</button><button id="sh-now">Synchroniser maintenant</button></div>
+    <p class="muted" id="sh-msg" style="margin:10px 0 0"></p>
+    <p class="muted" style="margin:6px 0 0">Le Sheet doit être partagé en « Tous les utilisateurs disposant du lien », rôle Lecteur. Colonnes reconnues : Nom, Prénom (ou Nom complet), Téléphone, E-mail, Ville, Âge, Années en Suisse, Source. Les exports de formulaires Meta fonctionnent aussi.</p></div>
+  <div class="head" style="margin-top:20px"><div><h2>Import manuel</h2><p>Colle les lignes depuis ton Sheet : Nom, Prénom, Téléphone, E-mail, Ville, Âge, Années en Suisse, Source</p></div></div>
   <div class="card"><textarea id="imp" style="min-height:220px" placeholder="Martin;Claire;+33612345678;claire.martin@gmail.com;Annemasse;41;12;Meta Ads"></textarea>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="p" id="impgo">Importer</button><span class="muted" id="impinfo">Séparateur tabulation, point-virgule ou virgule. Une ligne d'en-tête est ignorée si elle commence par « Nom ».</span></div></div>
 </section>
@@ -416,6 +421,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#aircall')){callAt=Date.now();const l=L().find(x=>x.id===cur);l.h.push({d:+new Date(),t:'Appel lancé via Aircall'});save();toast('Appel lancé dans Aircall');setTimeout(()=>{fiche();document.querySelector('.outs')?.scrollIntoView({block:'center'})},300);return}
   if(e.target.id==='resend'){const l=L().find(x=>x.id===cur);l.h.push({d:+new Date(),t:'Mail de confirmation renvoyé'});save();fiche();toast('Mail renvoyé à '+l.em);return}
   if(e.target.closest('#logout')){api('logout',{}).finally(()=>{ME=null;showAuth(false)});return}
+  if(e.target.id==='sh-quick'){api('sheet_sync',{}).then(st=>{load(st);render();toast(st.msg)}).catch(er=>toast(er.message));return}
+  if(e.target.id==='sh-go'||e.target.id==='sh-now'){const u=$('#sh-url').value.trim();if(!u)return toast('Colle le lien du Sheet');const go=async()=>{if(e.target.id==='sh-go'){await api('save_settings',{sheet_url:u})}const st=await api('sheet_sync',{});load(st);render();toast(st.msg||'Synchronisé')};e.target.disabled=true;go().catch(er=>toast(er.message)).finally(()=>{e.target.disabled=false});return}
   if(e.target.id==='impgo'){const rows=parseImp($('#imp').value);if(!rows.length)return toast('Rien à importer');api('import',{rows}).then(st=>{load(st);$('#imp').value='';toast(st.imported+' leads importés');render()}).catch(er=>toast(er.message));return}
   const upw=e.target.closest('[data-upw]');if(upw){const f=document.createElement('div');const u=USERS.find(x=>x.id==upw.dataset.upw);const td=upw.closest('td');td.innerHTML=`<input data-pwfor="${u.id}" placeholder="Nouveau mot de passe" style="width:180px" autocomplete="off"> <button data-pwok="${u.id}" class="p" style="min-height:30px">OK</button>`;return}
   const pok=e.target.closest('[data-pwok]');if(pok){const v=document.querySelector(`[data-pwfor="${pok.dataset.pwok}"]`).value;api('user_password',{id:+pok.dataset.pwok,password:v}).then(st=>{load(st);render();toast('Mot de passe modifié')}).catch(er=>toast(er.message));return}
@@ -520,7 +527,7 @@ function dossiers(){const f=$('#dp').value;
   $('#d-all').innerHTML=L().filter(l=>RV(l)&&(!f||l.cons===f)).sort((a,b)=>b.rdv-a.rdv).map(l=>{const t=comT(l)||comP(l),pr=!comT(l);return `<tr class="click" data-id="${l.id}"><td><b>${esc(l.nom)}</b></td><td>${esc(l.cons)}</td><td style="white-space:nowrap">${fr(l.rdv)}</td><td>${l.fb==='vu'?'Vu':l.fb==='pasvu'?'Pas vu':late(l)?'<b style="color:var(--red)">En retard</b>':'À venir'}</td><td>${esc(l.dos||'')}</td><td class="n">${l.est?chf(l.est):''}</td><td class="n">${l.mt?chf(l.mt):''}</td><td class="n">${t?chf(t):''}</td><td class="n">${t?chf(sl(t)):''}${t&&pr?'<br><span class="muted">projection</span>':''}</td><td class="n">${t?chf(sp(t)):''}</td></tr>`}).join('')}
 function equipe(){const R0={tc:'Téléconseiller',pa:'Partenaire',ad:'Admin'};
   $('#u-list').innerHTML=USERS.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${R0[u.role]||esc(u.role)}</td><td class="n" style="white-space:nowrap"><button data-upw="${u.id}" style="min-height:30px;font-size:12px">Nouveau mot de passe</button>${u.id===ME.id?'':` <button data-udel="${u.id}" style="min-height:30px;font-size:12px">Supprimer</button>`}</td></tr>`).join('')}
-function importv(){}
+function importv(){$('#sh-url').value=S.p.sheet_url||'';$('#sh-msg').textContent=S.p.sheet_msg||(S.p.sheet_url?'Synchronisation en attente':'Aucun Sheet lié.')}
 function parseImp(t){const lines=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return[];const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
   return lines.filter((x,i)=>!(i===0&&/^nom/i.test(x))).map(x=>{const c=x.split(sep).map(y=>y.trim().replace(/^"|"$/g,''));return{nom:[c[0],c[1]].filter(Boolean).join(' '),tel:c[2]||'',em:c[3]||'',ville:c[4]||'',age:c[5]||'',ans:c[6]||'',src:c[7]||'Import'}})}
 function showAuth(setup){$('.app').hidden=true;const a=$('#auth');a.hidden=false;
@@ -538,7 +545,7 @@ function render(){const w=who();
   $('#secl').textContent={tc:'Mon espace',pa:'Espace partenaire',ad:'Administration'}[w.r];
   $('#wrole').textContent={tc:'Téléconseillère',pa:'Partenaire conseiller',ad:'Administrateur'}[w.r];
   $('#wname').textContent=w.n;$('#av').textContent=w.n.split(/[ .]/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase();
-  $('#topgo').hidden=w.r!=='tc';$('#gq').hidden=w.r==='pa';
+  $('#topgo').hidden=w.r!=='tc';$('#sh-quick').hidden=!(w.r==='ad'&&S.p.sheet_url);$('#gq').hidden=w.r==='pa';
   const po='<option value="">Tous les partenaires</option>'+cons.map(c=>`<option>${esc(c)}</option>`).join('');[$('#ac'),$('#dp')].forEach(s=>{const v=s.value;s.innerHTML=po;s.value=v})
   $('#n-fb').textContent=L().filter(l=>RV(l)&&l.cons===w.n&&late(l)).length||'';$('#n-late').textContent=L().filter(late).length||'';
   if(w.r!=='pa')$('#ac').hidden=false;else{$('#ac').value=w.n;$('#ac').hidden=true}

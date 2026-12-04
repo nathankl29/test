@@ -18,7 +18,7 @@ $db->exec("CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY, data TEXT NO
 $db->exec("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)");
 
 const DEFAULTS = ['vu' => 20, 'sig' => 50, 'obj' => 800, 'oc' => 60, 'or' => 4, 'com' => 1.5, 'lp' => 40,
-  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>'];
+  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => ''];
 const ROLES = ['tc', 'pa', 'ad'];
 
 function out($d, int $code = 200): void { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
@@ -95,12 +95,58 @@ function sendConfirm(array $l, array $s): bool {
   return $code >= 200 && $code < 300;
 }
 
+function setSetting(PDO $db, string $k, $v): void { $db->prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]); }
+function normH(string $s): string { $s = mb_strtolower(trim($s)); $s = strtr($s, ['é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','à'=>'a','â'=>'a','î'=>'i','ï'=>'i','ô'=>'o','ù'=>'u','û'=>'u','ç'=>'c']); return preg_replace('/[^a-z0-9]/', '', $s); }
+function phoneKey(string $t): string { $d = preg_replace('/\D/', '', $t); return substr($d, -9); }
+function syncSheet(PDO $db, bool $force = false): array {
+  $s = settings($db); $url = trim((string)$s['sheet_url']);
+  if ($url === '') return ['imported' => 0, 'msg' => ''];
+  if (!$force && time() - (int)$s['sheet_last'] < 300) return ['imported' => 0, 'msg' => (string)$s['sheet_msg']];
+  setSetting($db, 'sheet_last', time());
+  if (!preg_match('#/spreadsheets/d/([a-zA-Z0-9_-]+)#', $url, $m)) { setSetting($db, 'sheet_msg', 'Lien de Sheet invalide'); return ['imported' => 0, 'msg' => 'Lien de Sheet invalide']; }
+  $gid = preg_match('/[#&?]gid=(\d+)/', $url, $g) ? $g[1] : '0';
+  $ch = curl_init((getenv("RELAIS_SHEET_BASE") ?: "https://docs.google.com") . "/spreadsheets/d/{$m[1]}/export?format=csv&gid=$gid");
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 20]);
+  $csv = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $ct = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE); curl_close($ch);
+  if ($code !== 200 || stripos($ct, 'text/csv') === false || !is_string($csv)) {
+    $msg = 'Sheet inaccessible : partage-le en « Tous les utilisateurs disposant du lien », rôle Lecteur.'; setSetting($db, 'sheet_msg', $msg); return ['imported' => 0, 'msg' => $msg];
+  }
+  $fh = fopen('php://temp', 'r+'); fwrite($fh, $csv); rewind($fh);
+  $head = fgetcsv($fh, 0, ',', '"', ''); if (!$head) { setSetting($db, 'sheet_msg', 'Sheet vide'); return ['imported' => 0, 'msg' => 'Sheet vide']; }
+  $alias = ['full' => ['fullname', 'nomcomplet', 'nomprenom', 'prenomnom', 'name'], 'pre' => ['prenom', 'firstname'], 'nom' => ['nom', 'lastname', 'nomdefamille'],
+    'tel' => ['telephone', 'tel', 'phonenumber', 'phone', 'numero', 'mobile', 'portable', 'natel'], 'em' => ['email', 'mail', 'adressemail', 'courriel'],
+    'ville' => ['ville', 'city', 'localite', 'npa'], 'age' => ['age'], 'ans' => ['anneesensuisse', 'ansensuisse', 'annees', 'nombredannees'], 'src' => ['source', 'campagne', 'campaignname', 'campaign', 'platform']];
+  $map = [];
+  foreach ($head as $i => $hd) { $n = normH((string)$hd); foreach ($alias as $f => $list) { if (isset($map[$f])) continue; if (in_array($n, $list, true)) { $map[$f] = $i; continue 2; } } }
+  foreach ($head as $i => $hd) { $n = normH((string)$hd); if (in_array($i, $map, true)) continue; foreach ($alias as $f => $list) { if (isset($map[$f])) continue; foreach ($list as $a) if (strlen($a) > 3 && str_contains($n, $a)) { $map[$f] = $i; continue 3; } } }
+  if (!isset($map['tel'])) { $msg = 'Colonne téléphone introuvable dans le Sheet'; setSetting($db, 'sheet_msg', $msg); return ['imported' => 0, 'msg' => $msg]; }
+  $known = [];
+  foreach ($db->query('SELECT data FROM leads') as $r) { $d = json_decode($r['data'], true); $k = phoneKey((string)($d['tel'] ?? '')); if ($k !== '') $known[$k] = 1; }
+  $ins = $db->prepare('INSERT INTO leads(data,cons,updated) VALUES(?,?,?)'); $n = 0; $db->beginTransaction();
+  while (($row = fgetcsv($fh, 0, ',', '"', '')) !== false) {
+    $get = fn($f) => isset($map[$f]) ? trim((string)($row[$map[$f]] ?? '')) : '';
+    $tel = preg_replace('/^p:/i', '', $get('tel')); $k = phoneKey($tel); if ($k === '' || strlen($k) < 8 || isset($known[$k])) continue;
+    $nom = trim($get('nom') . ' ' . $get('pre'));
+    if ($nom === '' && $get('full') !== '') { $p = preg_split('/\s+/', $get('full')); $last = array_pop($p); $nom = trim($last . ' ' . implode(' ', $p)); }
+    if ($nom === '') $nom = 'Sans nom';
+    $d = ['nom' => mb_substr($nom, 0, 80), 'tel' => mb_substr($tel, 0, 30), 'em' => mb_substr($get('em'), 0, 120), 'ville' => mb_substr($get('ville'), 0, 80),
+      'age' => (int)$get('age') ?: null, 'ans' => (int)$get('ans') ?: null, 'src' => mb_substr($get('src') ?: 'Google Sheet', 0, 60),
+      'st' => 'À appeler', 't' => 0, 'last' => null, 'rdv' => null, 'cons' => null, 'cb' => null, 'notes' => '', 'h' => [['d' => (int)(microtime(true) * 1000), 't' => 'Lead importé depuis le Google Sheet', 'u' => 'Relais']], 'q' => []];
+    $ins->execute([json_encode($d, JSON_UNESCAPED_UNICODE), null, time()]); $known[$k] = 1; $n++;
+  }
+  $db->commit(); fclose($fh);
+  $msg = 'Synchronisé le ' . (new DateTime('now', new DateTimeZone('Europe/Zurich')))->format('d.m.Y à H:i') . ' : ' . $n . ' nouveau' . ($n > 1 ? 'x' : '') . ' lead' . ($n > 1 ? 's' : '');
+  setSetting($db, 'sheet_msg', $msg);
+  return ['imported' => $n, 'msg' => $msg];
+}
+
 $a = $_GET['a'] ?? '';
 $nUsers = (int)$db->query('SELECT COUNT(*) FROM users')->fetchColumn();
 
 switch ($a) {
   case 'me':
     $u = me($db);
+    if ($u) { try { syncSheet($db); } catch (Throwable $e) {} }
     out($u ? state($db, $u) : ['setup' => $nUsers === 0], $u ? 200 : 401);
 
   case 'setup':
@@ -122,7 +168,10 @@ switch ($a) {
     csrf(); $_SESSION = []; session_destroy(); out(['ok' => true]);
 
   case 'state':
-    out(state($db, need($db)));
+    $u = need($db); try { syncSheet($db); } catch (Throwable $e) {} out(state($db, $u));
+
+  case 'sheet_sync':
+    csrf(); $u = need($db, ['ad']); $r = syncSheet($db, true); out(['imported' => $r['imported'], 'msg' => $r['msg']] + state($db, $u));
 
   case 'save_leads':
     csrf(); $u = need($db); $s = settings($db); $in = body()['leads'] ?? [];
@@ -158,7 +207,8 @@ switch ($a) {
       if (!array_key_exists($k, $b)) continue;
       $v = $b[$k];
       if ($k === 'resend_key' && ($v === 'configurée' || $v === null)) continue;
-      $v = is_numeric($def) ? (float)$v : mb_substr((string)$v, 0, 200);
+      if (in_array($k, ['sheet_last', 'sheet_msg'], true)) continue;
+      $v = is_numeric($def) ? (float)$v : mb_substr(trim((string)$v), 0, 600);
       $up->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
     }
     out(state($db, $u));
