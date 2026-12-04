@@ -14,12 +14,16 @@
    LAYOUT: barre latérale claire, barre du haut avec recherche, cartes arrondies 20px */
 :root{color-scheme:light;--bg:#eef2f8;--ink:#1d1d1f;--mut:#86868b;--line:rgba(0,0,0,.08);--soft:#f0f0f3;--blue:#0071e3;--red:#d13b3b;--org:#e07a1f;--yel:#f0c419;--ok:#1f9d55;--sh:0 1px 2px rgba(0,0,0,.05),0 1px 1px rgba(0,0,0,.03)}
 *{box-sizing:border-box;min-width:0}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:start}.fl.fl-r{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.fhead{position:sticky;top:51px;z-index:5}
+details.card>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}details.card>summary::-webkit-details-marker{display:none}details.card>summary:after{content:"Afficher";font-size:12px;color:var(--blue);font-weight:550}details.card[open]>summary:after{content:"Masquer"}details.card[open]>summary{margin-bottom:10px}
+@media(max-width:900px){.fl,.fl.fl-r{grid-template-columns:1fr}.fhead{position:static}}
 .tl{list-style:none;margin:0;padding:0;position:relative}.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#e6ebf2;border-radius:2px}
 .tl li{position:relative;padding:0 0 14px 22px;font-size:13.5px}.tl li:before{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #b9c3d1}
 .tl-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px}.tl-k{font-size:11px;font-weight:600;letter-spacing:.02em;color:#555}
 .k-call:before{border-color:#0071e3!important}.k-call .tl-k{color:#0071e3}.k-rdv:before{border-color:#1f9d55!important;background:#1f9d55!important}.k-rdv .tl-k{color:#1f9d55}
 .k-mail:before{border-color:#8a63d2!important}.k-mail .tl-k{color:#8a63d2}.k-part:before{border-color:#e07a1f!important}.k-part .tl-k{color:#b55d10}
-.notes{display:grid;gap:8px;margin-top:14px}.note{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink)}.note .tl-h b{font-weight:600}
+.notes{display:grid;gap:8px;margin-top:14px}.notes .note>div:last-child{color:var(--ink);font-size:14px}.note{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink)}.note .tl-h b{font-weight:600}
 .dd{position:relative;display:inline-block;vertical-align:middle;min-width:150px}.grid>.dd,form>.dd{display:block}
 .dd>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:38px;padding:0 12px 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:500;text-align:left;white-space:nowrap;box-shadow:var(--sh)}
 .dd>button::after{content:"";flex:none;width:10px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.5L5 7l3.5-3.5' fill='none' stroke='%2386868b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
@@ -138,7 +142,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 .bars small{font-size:10.5px;color:var(--mut)}
 .leg{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:8px}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:rgba(0,113,227,.25)}.leg i.r{background:var(--blue)}
 .funnel div{display:flex;align-items:center;gap:10px;margin:10px 0}.funnel em{font-style:normal;width:110px;font-size:13px;color:var(--mut)}.funnel span{height:22px;background:var(--blue);border-radius:6px}.funnel b{white-space:nowrap;font-weight:600}
-.note{font-size:11px;color:var(--mut);margin-top:20px}
+.note{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:13px}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -313,7 +317,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
   <div class="head"><div><h1>Sources de leads</h1><p>Lie un Google Sheet : il reste connecté : chaque nouvelle ligne arrive toute seule dans Leads à appeler (vérification toutes les 2 minutes), sans doublon de numéro.</p></div></div>
   <div class="card" style="margin-bottom:12px"><h2>Google Sheet lié</h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sh-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0" style="flex:1 1 360px"><button class="p" id="sh-go">Lier et synchroniser</button><button id="sh-now">Synchroniser maintenant</button></div>
-    <p class="muted" id="sh-msg" style="margin:10px 0 0"></p>
+    <p class="muted" id="sh-msg" style="margin:10px 0 0"></p><div id="sh-map"></div>
     <p class="muted" style="margin:6px 0 0">Le Sheet doit être partagé en « Tous les utilisateurs disposant du lien », rôle Lecteur. Colonnes reconnues : Nom, Prénom (ou Nom complet), Téléphone, E-mail, Ville, Âge, Années en Suisse, Source. Les exports de formulaires Meta fonctionnent aussi.</p></div>
   <details style="margin-top:20px"><summary>Import ponctuel sans Sheet (optionnel)</summary><div class="head" style="margin-top:12px"><div><h2>Import ponctuel</h2><p>Colle les lignes depuis ton Sheet : Nom, Prénom, Téléphone, E-mail, Ville, Âge, Années en Suisse, Source</p></div></div>
   <div class="card"><textarea id="imp" style="min-height:220px" placeholder="Martin;Claire;+33612345678;claire.martin@gmail.com;Annemasse;41;12;Meta Ads"></textarea>
@@ -380,16 +384,16 @@ function leads(){
   $('#n-leads').textContent=L().filter(l=>['À appeler','Rappel','Injoignable'].includes(l.st)).length;$('#l-count').textContent=L().filter(l=>['À appeler','Rappel','Injoignable'].includes(l.st)).length+' leads à traiter';
   $('#l-body').innerHTML=rows.map(l=>`<tr class="click" data-id="${l.id}"><td><b>${esc(l.nom)}</b></td><td style="white-space:nowrap">${esc(l.tel)}</td><td>${esc(l.ville)}</td><td class="n">${l.t}</td><td>${l.last?frh(l.last):'Jamais'}</td><td>${tag(l.st)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Aucun lead pour ce filtre.</td></tr>';
 }
-let TPL='cockpit';try{TPL=localStorage.getItem('crm-tpl')||'cockpit'}catch(e){}
+let TPL='focus';try{TPL=localStorage.getItem('crm-tpl2')||'focus'}catch(e){}
 function fiche(){
   const l=L().find(x=>x.id===cur);if(!l){cur=null;return leads()}const q=l.q||[],mm=t=>{const s=Math.floor(t/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
   const [nom,pre]=[l.nom.split(' ')[0],l.nom.split(' ').slice(1).join(' ')],ag=who().n.split(' ')[0],cn=l.cons||cons[0]||'notre conseiller';l.h=l.h||[];
   const ico='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>';
   const call=callAt?`<div class="oncall">En appel <span id="ctimer">${mm(Date.now()-callAt)}</span><button id="endcall">Appel terminé</button></div>`:`<a class="bigcall" id="aircall" href="tel:${esc(l.tel.replace(/ /g,''))}">${ico}Appeler avec Aircall</a>`;
   const head=`<div class="fhead"><div class="idt"><div class="big-av">${esc(pre[0]||'')}${esc(nom[0])}</div><div><h1>${esc(pre)} ${esc(nom)}</h1>
-    <div class="chips">${tag(l.st)}${l.ville?`<span class="chip">${esc(l.ville)}</span>`:''}${l.age?`<span class="chip">${l.age} ans</span>`:''}${l.ans?`<span class="chip">${l.ans} ans en Suisse</span>`:''}${l.src?`<span class="chip">${esc(l.src)}</span>`:''}<span class="chip">${l.t||0} tentative${l.t>1?'s':''}</span>${l.rdv&&l.st==='RDV fixé'?`<span class="chip">RDV ${frh(l.rdv)} avec ${esc(l.cons)}</span>`:''}</div></div></div>
+    <div class="chips">${tag(l.st)}${l.ville?`<span class="chip">${esc(l.ville)}</span>`:''}${l.age?`<span class="chip">${l.age} ans</span>`:''}${l.ans?`<span class="chip">${l.ans} ans en Suisse</span>`:''}${l.src?`<span class="chip">${esc(l.src)}</span>`:''}${l.x&&(l.x['Métier']||l.x['Metier'])?`<span class="chip">${esc(l.x['Métier']||l.x['Metier'])}</span>`:''}<span class="chip">${l.t||0} tentative${l.t>1?'s':''}</span>${l.rdv&&l.st==='RDV fixé'?`<span class="chip">RDV ${frh(l.rdv)} avec ${esc(l.cons)}</span>`:''}</div></div></div>
     <div class="callbox"><div class="phone">${esc(l.tel)}<button data-copytel="${esc(l.tel)}">Copier</button></div>${call}<a href="https://workspace.aircall.io/" target="_blank" rel="noopener" class="muted" style="text-decoration:none">Ouvrir Aircall Web</a></div></div>`;
-  const infos=`<div class="card"><h2>Infos du lead</h2><dl style="margin:0"><dt>E-mail</dt><dd>${esc(l.em||'Non renseigné')}</dd><dt>Ville</dt><dd>${esc(l.ville||'Non renseignée')}</dd><dt>Âge</dt><dd>${l.age?l.age+' ans':'Non renseigné'}</dd><dt>En Suisse</dt><dd>${l.ans?l.ans+' ans':'Non renseigné'}</dd><dt>Source</dt><dd>${esc(l.src||'')}</dd><dt>Conseiller</dt><dd>${esc(l.cons||'Pas encore attribué')}</dd></dl></div>`;
+  const infos=`<div class="card"><h2>Infos du lead</h2><dl style="margin:0"><dt>E-mail</dt><dd>${esc(l.em||'Non renseigné')}</dd><dt>Ville</dt><dd>${esc(l.ville||'Non renseignée')}</dd><dt>Âge</dt><dd>${l.age?l.age+' ans':'Non renseigné'}</dd><dt>En Suisse</dt><dd>${l.ans?l.ans+' ans':'Non renseigné'}</dd><dt>Source</dt><dd>${esc(l.src||'')}</dd><dt>Conseiller</dt><dd>${esc(l.cons||'Pas encore attribué')}</dd>${Object.entries(l.x||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd style="font-weight:500">${esc(v).replace(/\n/g,'<br>')}</dd>`).join('')}</dl></div>`;
   const kind=x=>x.n?'note':/^Mail/.test(x.t)?'mail':/^Retour|^Dossier/.test(x.t)?'part':x.r||/^RDV fixé/.test(x.t)?'rdv':x.c||/^Appel/.test(x.t)?'call':'sys';
   const KL={call:'Appel',rdv:'RDV',mail:'Mail',part:'Partenaire',note:'Note',sys:'Info'};
   const ev=l.h.filter(x=>!x.n).slice().reverse();
@@ -397,24 +401,24 @@ function fiche(){
   const qual=`<h2>Qualification <span class="muted" style="font-weight:400">${q.length}/4</span></h2><div class="qual">${Q.map((x,i)=>`<label><input type="checkbox" data-q="${i}"${q.includes(i)?' checked':''}>${x}</label>`).join('')}</div>`;
   const res=`<h2>Résultat de l'appel</h2><div class="outs">${OUT.map((o,i)=>`<button data-o="${i}"${o[1]==='RDV fixé'?' class="r"':''}>${o[0]}</button>`).join('')}</div><div id="extra"></div><p class="kbd">Raccourcis : <kbd>1</kbd> à <kbd>5</kbd> résultat, <kbd>A</kbd> appeler, <kbd>N</kbd> lead suivant</p>`;
   const nl=l.h.filter(x=>x.n).slice().reverse();
-  const notes=`<h2>Notes <span class="muted" style="font-weight:400">${nl.length+(l.notes?1:0)}</span></h2><textarea id="nt" placeholder="Ce que le lead a dit, sa situation, le meilleur moment pour le rappeler"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="p" id="svn">Ajouter la note</button>${l.st==='RDV fixé'?'<button id="an">RDV annulé</button>':''}</div><div class="notes">${nl.map(x=>`<div class="note"><div class="tl-h"><b>${esc(x.u||'Moi')}</b><span class="muted">${frh(x.d)}</span></div><div>${esc(x.t).replace(/\n/g,'<br>')}</div></div>`).join('')}${l.notes?`<div class="note"><div class="tl-h"><b>Note</b></div><div>${esc(l.notes).replace(/\n/g,'<br>')}</div></div>`:''}${!nl.length&&!l.notes?'<p class="muted" style="margin:10px 0 0">Aucune note pour l\'instant.</p>':''}</div>${l.st==='RDV fixé'?mailHtml(l):''}`;
-  const script=`<div class="card sc"><h2>Script</h2>
+  const noteIn=`<div class="card"><h2>Ajouter une note</h2><textarea id="nt" placeholder="Ce que le lead a dit, sa situation, le meilleur moment pour le rappeler"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="p" id="svn">Enregistrer la note</button>${l.st==='RDV fixé'?'<button id="an">RDV annulé</button>':''}</div></div>`;
+  const notesL=`<div class="card"><h2>Notes <span class="muted" style="font-weight:400">${nl.length+(l.notes?1:0)}</span></h2><div class="notes" style="margin-top:0">${nl.map(x=>`<div class="note"><div class="tl-h"><b>${esc(x.u||'Moi')}</b><span class="muted">${frh(x.d)}</span></div><div>${esc(x.t).replace(/\n/g,'<br>')}</div></div>`).join('')}${l.notes?`<div class="note"><div>${esc(l.notes).replace(/\n/g,'<br>')}</div></div>`:''}${!nl.length&&!l.notes?'<p class="muted" style="margin:0">Aucune note pour l\'instant.</p>':''}</div></div>`;
+  const mailC=l.st==='RDV fixé'?`<details class="card"><summary><b>Mail de confirmation envoyé</b></summary>${mailHtml(l)}</details>`:'';
+  const script=`<details class="card sc"${l.t?'':' open'}><summary><h2 style="display:inline">Script d'appel</h2></summary>
     <div class="t">Accroche</div><q>Bonjour, je suis bien avec ${esc(pre)} ${esc(nom)} ? Ici ${esc(ag)} pour Info LPP. Vous avez fait une demande sur notre site au sujet de votre 2e pilier.</q>
     <div class="t">Qualification</div><q>${l.ans?`Vous avez travaillé ${l.ans} ans en Suisse, c'est bien ça ?`:'Vous avez travaillé en Suisse, pendant combien d\'années ?'} Vous avez changé d'employeur ou quitté la Suisse depuis ?</q>
     <div class="t">Proposition de RDV</div><q>${esc(cn)}, notre conseiller, fait le point gratuitement avec vous en 20 minutes par téléphone. Je vous propose demain à 10h00 ou à 17h30, qu'est-ce qui vous arrange ?</q>
     <div class="t">Verrouillage</div><q>Parfait, vous recevez la confirmation par mail${l.em?' à '+esc(l.em):''}. Gardez sous la main votre dernier certificat de prévoyance.</q>
     <details><summary>Objection : « Je n'ai pas le temps »</summary><p>Le RDV dure 20 minutes par téléphone, je vous propose tôt le matin ou en fin de journée.</p></details>
     <details><summary>Objection : « C'est payant ? »</summary><p>Non, le bilan est gratuit et sans engagement.</p></details>
-    <details><summary>Objection : « Je n'ai rien en 2e pilier »</summary><p>Si vous avez été salarié en Suisse, des cotisations ont été versées. ${esc(cn)} vérifie avec vous.</p></details></div>`;
+    <details><summary>Objection : « Je n'ai rien en 2e pilier »</summary><p>Si vous avez été salarié en Suisse, des cotisations ont été versées. ${esc(cn)} vérifie avec vous.</p></details></details>`;
   const step=(n,done,title,body)=>`<div class="card step${done?' done':''}"><div class="n">${n}</div><div><h2>${title}</h2>${body}</div></div>`;
-  let body='';
-  if(TPL==='cockpit')body=`<div class="cols3"><div class="grid">${infos}${hist}</div><div class="card">${qual}${res}</div><div class="card">${notes}</div></div>`;
-  else if(TPL==='script')body=`<div class="cols2">${script}<div class="grid"><div class="card">${qual}${res}</div><div class="card">${notes}</div></div></div>`;
-  else body=`<div class="colsC"><div class="grid">${step(1,l.h.some(x=>/Appel lancé/.test(x.t))||callAt,'Appeler','<p class="muted" style="margin:0">Lance l\'appel avec le bouton vert en haut. Le chrono démarre tout seul.</p>')}${step(2,q.length===4,'Qualifier',qual.replace(/<h2>[\s\S]*?<\/h2>/,''))}${step(3,l.st!=='À appeler','Noter le résultat',res.replace(/<h2>[\s\S]*?<\/h2>/,''))}</div><div class="grid"><div class="card">${notes}</div>${hist}</div></div>`;
+  const act=`<div class="grid">${script}<div class="card">${qual}</div><div class="card">${res}</div>${noteIn}</div>`,side=`<div class="grid">${infos}${notesL}${hist}${mailC}</div>`;
+  const body=TPL==='infos'?`<div class="fl"><div>${side}</div><div class="fl-a">${act}</div></div>`:`<div class="fl fl-r"><div class="fl-a">${act}</div><div>${side}</div></div>`;
   const idx=L().findIndex(x=>x.id===cur);
   $('#l-fiche').innerHTML=`${sess?`<div class="sess"><span>Session d'appels <b class="live" id="stimer">${mm(Date.now()-sess.s)}</b></span><span><b>${sess.c}</b> appels</span><span><b>${sess.r}</b> RDV</span><span class="muted">Encore ${L().filter(x=>['À appeler','Rappel','Injoignable'].includes(x.st)).length} leads</span><button class="sp" id="endsess">Terminer la session</button></div>`:''}
   <div class="fbar"><div class="nav2"><button id="back">Retour à la liste</button><button data-step="-1" aria-label="Lead précédent">Précédent</button><button data-step="1" aria-label="Lead suivant">Suivant</button></div>
-  <div class="tpl" role="tablist" aria-label="Mise en page de la fiche">${[['cockpit','Cockpit'],['script','Script guidé'],['steps','Pas à pas']].map(t=>`<button data-tpl="${t[0]}"${TPL===t[0]?' class="on"':''}>${t[1]}</button>`).join('')}</div></div>
+  <div class="tpl" role="tablist" aria-label="Mise en page de la fiche">${[['focus','Appel d\'abord'],['infos','Infos d\'abord']].map(t=>`<button data-tpl="${t[0]}"${TPL===t[0]?' class="on"':''}>${t[1]}</button>`).join('')}</div></div>
   ${head}${body}`;
 }
 function mailHtml(l){const d=new Date(l.rdv),j=d.toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}),hh=d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}),nm=l.nom.split(' ');
@@ -454,7 +458,7 @@ document.addEventListener('click',e=>{
   const fbb=e.target.closest('[data-fb]');if(fbb){const[id,v]=fbb.dataset.fb.split('|'),l=L().find(x=>x.id==id);l.fb=v;if(v==='vu'){l.st='RDV vu';l.dos='En cours'}else l.st='Annulé';l.h.push({d:Date.now(),t:'Retour '+l.cons+' : '+(v==='vu'?'RDV vu':'RDV pas vu')});save();render();toast(v==='vu'?'RDV marqué vu, ajoute l\'avoir estimé':'RDV marqué pas vu');return}
   if(e.target.id==='showpw'){const c=$('#c-pw'),on=c.textContent===c.dataset.pw;c.textContent=on?'••••••••••••••••':c.dataset.pw;e.target.textContent=on?'Afficher le mot de passe':'Masquer le mot de passe';return}
   if(e.target.dataset.copy){const c=$('#'+e.target.dataset.copy),v=c.dataset.pw||c.textContent;try{navigator.clipboard.writeText(v).then(()=>toast('Copié'),()=>toast('Copie impossible, sélectionnez le texte'))}catch(_){toast('Copie impossible')}return}
-  const tb=e.target.closest('[data-tpl]');if(tb){TPL=tb.dataset.tpl;try{localStorage.setItem('crm-tpl',TPL)}catch(_){}fiche();return}
+  const tb=e.target.closest('[data-tpl]');if(tb){TPL=tb.dataset.tpl;try{localStorage.setItem('crm-tpl2',TPL)}catch(_){}fiche();return}
   const stb=e.target.closest('[data-step]');if(stb){const i=L().findIndex(x=>x.id===cur),n=L()[(i+ +stb.dataset.step+L().length)%L().length];cur=n.id;callAt=null;fiche();scrollTo(0,0);return}
   if(e.target.dataset.copytel){try{navigator.clipboard.writeText(e.target.dataset.copytel.replace(/ /g,'')).then(()=>toast('Numéro copié'),()=>toast('Copie impossible'))}catch(_){toast('Copie impossible')}return}
   if(e.target.id==='endcall'){callAt=null;fiche();document.querySelector('.outs')?.scrollIntoView({block:'center',behavior:'smooth'});toast('Note le résultat de l\'appel');return}
@@ -552,7 +556,7 @@ function dossiers(){const f=$('#dp').value;
   $('#d-all').innerHTML=L().filter(l=>RV(l)&&(!f||l.cons===f)).sort((a,b)=>b.rdv-a.rdv).map(l=>{const t=comT(l)||comP(l),pr=!comT(l);return `<tr class="click" data-id="${l.id}"><td><b>${esc(l.nom)}</b></td><td>${esc(l.cons)}</td><td style="white-space:nowrap">${fr(l.rdv)}</td><td>${l.fb==='vu'?'Vu':l.fb==='pasvu'?'Pas vu':late(l)?'<b style="color:var(--red)">En retard</b>':'À venir'}</td><td>${esc(l.dos||'')}</td><td class="n">${l.est?chf(l.est):''}</td><td class="n">${l.mt?chf(l.mt):''}</td><td class="n">${t?chf(t):''}</td><td class="n">${t?chf(sl(t)):''}${t&&pr?'<br><span class="muted">projection</span>':''}</td><td class="n">${t?chf(sp(t)):''}</td></tr>`}).join('')}
 function equipe(){const R0={tc:'Téléconseiller',pa:'Partenaire',ad:'Admin'};
   $('#u-list').innerHTML=USERS.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${R0[u.role]||esc(u.role)}</td><td class="n" style="white-space:nowrap"><button data-upw="${u.id}" style="min-height:30px;font-size:12px">Nouveau mot de passe</button>${u.id===ME.id?'':` <button data-udel="${u.id}" style="min-height:30px;font-size:12px">Supprimer</button>`}</td></tr>`).join('')}
-function importv(){$('#sh-url').value=S.p.sheet_url||'';$('#sh-msg').textContent=S.p.sheet_msg||(S.p.sheet_url?'Synchronisation en attente':'Aucun Sheet lié.')}
+function importv(){let mp=[];try{mp=JSON.parse(S.p.sheet_map||'[]')}catch(e){}$('#sh-map').innerHTML=mp.length?`<table style="margin-top:12px"><thead><tr><th>Colonne du Sheet</th><th>Dans Relais</th></tr></thead><tbody>${mp.map(m=>`<tr><td>${esc(m[0])}</td><td>${m[1]==='Infos de la fiche'?'<span class="muted">Infos de la fiche</span>':'<b>'+esc(m[1])+'</b>'}</td></tr>`).join('')}</tbody></table>`:'';$('#sh-url').value=S.p.sheet_url||'';$('#sh-msg').textContent=S.p.sheet_msg||(S.p.sheet_url?'Synchronisation en attente':'Aucun Sheet lié.')}
 function parseImp(t){const lines=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return[];const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
   return lines.filter((x,i)=>!(i===0&&/^nom/i.test(x))).map(x=>{const c=x.split(sep).map(y=>y.trim().replace(/^"|"$/g,''));return{nom:[c[0],c[1]].filter(Boolean).join(' '),tel:c[2]||'',em:c[3]||'',ville:c[4]||'',age:c[5]||'',ans:c[6]||'',src:c[7]||'Import'}})}
 function showAuth(setup){$('.app').hidden=true;const a=$('#auth');a.hidden=false;

@@ -73,7 +73,7 @@ switch ($a) {
       if (!array_key_exists($k, $b)) continue;
       $v = $b[$k];
       if ($k === 'resend_key' && ($v === 'configurée' || $v === null)) continue;
-      if (in_array($k, ['sheet_last', 'sheet_msg', 'mcp_token'], true)) continue;
+      if (in_array($k, ['sheet_last', 'sheet_msg', 'mcp_token', 'sheet_map'], true)) continue;
       $v = is_numeric($def) ? (float)$v : mb_substr(trim((string)$v), 0, 600);
       $up->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
     }

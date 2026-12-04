@@ -16,7 +16,7 @@ $db->exec("CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY, data TEXT NO
 $db->exec("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)");
 
 const DEFAULTS = ['vu' => 20, 'sig' => 50, 'obj' => 800, 'oc' => 60, 'or' => 4, 'com' => 1.5, 'lp' => 40,
-  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => '', 'mcp_token' => ''];
+  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => '', 'mcp_token' => '', 'sheet_map' => ''];
 const ROLES = ['tc', 'pa', 'ad'];
 
 function out($d, int $code = 200): void { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
@@ -114,10 +114,14 @@ function syncSheet(PDO $db, bool $force = false): array {
   $head = fgetcsv($fh, 0, ',', '"', ''); if (!$head) { setSetting($db, 'sheet_msg', 'Sheet vide'); return ['imported' => 0, 'msg' => 'Sheet vide']; }
   $alias = ['full' => ['fullname', 'nomcomplet', 'nomprenom', 'prenomnom', 'name'], 'pre' => ['prenom', 'firstname'], 'nom' => ['nom', 'lastname', 'nomdefamille'],
     'tel' => ['telephone', 'tel', 'phonenumber', 'phone', 'numero', 'mobile', 'portable', 'natel'], 'em' => ['email', 'mail', 'adressemail', 'courriel'],
-    'ville' => ['ville', 'city', 'localite', 'npa'], 'age' => ['age'], 'ans' => ['anneesensuisse', 'ansensuisse', 'annees', 'nombredannees'], 'src' => ['source', 'campagne', 'campaignname', 'campaign', 'platform']];
+    'ville' => ['ville', 'city', 'localite', 'lieucandidat', 'lieu', 'commune', 'adresse', 'npa'], 'age' => ['age'], 'ans' => ['anneesensuisse', 'ansensuisse', 'dureetotalech', 'dureech', 'dureesuisse', 'dureetotale', 'anciennete', 'annees', 'nombredannees'], 'src' => ['source', 'campagne', 'campaignname', 'campaign', 'platform']];
   $map = [];
   foreach ($head as $i => $hd) { $n = normH((string)$hd); foreach ($alias as $f => $list) { if (isset($map[$f])) continue; if (in_array($n, $list, true)) { $map[$f] = $i; continue 2; } } }
   foreach ($head as $i => $hd) { $n = normH((string)$hd); if (in_array($i, $map, true)) continue; foreach ($alias as $f => $list) { if (isset($map[$f])) continue; foreach ($list as $a) if (strlen($a) > 3 && str_contains($n, $a)) { $map[$f] = $i; continue 3; } } }
+  $labels = ['full' => 'Nom complet', 'pre' => 'Prénom', 'nom' => 'Nom', 'tel' => 'Téléphone', 'em' => 'E-mail', 'ville' => 'Ville', 'age' => 'Âge', 'ans' => 'Années en Suisse', 'src' => 'Source'];
+  $mapView = []; $extraCols = [];
+  foreach ($head as $i => $hd) { $f = array_search($i, $map, true); if ($f !== false) $mapView[] = [(string)$hd, $labels[$f]]; elseif (trim((string)$hd) !== '') { $mapView[] = [(string)$hd, 'Infos de la fiche']; $extraCols[$i] = trim((string)$hd); } }
+  setSetting($db, 'sheet_map', json_encode($mapView, JSON_UNESCAPED_UNICODE));
   if (!isset($map['tel'])) { $msg = 'Colonne téléphone introuvable dans le Sheet'; setSetting($db, 'sheet_msg', $msg); return ['imported' => 0, 'msg' => $msg]; }
   $known = [];
   foreach ($db->query('SELECT data FROM leads') as $r) { $d = json_decode($r['data'], true); $k = phoneKey((string)($d['tel'] ?? '')); if ($k !== '') $known[$k] = 1; }
@@ -131,6 +135,7 @@ function syncSheet(PDO $db, bool $force = false): array {
     $d = ['nom' => mb_substr($nom, 0, 80), 'tel' => mb_substr($tel, 0, 30), 'em' => mb_substr($get('em'), 0, 120), 'ville' => mb_substr($get('ville'), 0, 80),
       'age' => (int)$get('age') ?: null, 'ans' => (int)$get('ans') ?: null, 'src' => mb_substr($get('src') ?: 'Google Sheet', 0, 60),
       'st' => 'À appeler', 't' => 0, 'last' => null, 'rdv' => null, 'cons' => null, 'cb' => null, 'notes' => '', 'h' => [['d' => (int)(microtime(true) * 1000), 't' => 'Lead importé depuis le Google Sheet', 'u' => 'Relais']], 'q' => []];
+    $x = []; foreach ($extraCols as $ci => $lab) { $v = trim((string)($row[$ci] ?? '')); if ($v !== '') $x[mb_substr($lab, 0, 60)] = mb_substr($v, 0, 600); } if ($x) $d['x'] = $x;
     $ins->execute([json_encode($d, JSON_UNESCAPED_UNICODE), null, time()]); $known[$k] = 1; $n++;
   }
   $db->commit(); fclose($fh);

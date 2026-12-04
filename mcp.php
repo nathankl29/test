@@ -77,7 +77,7 @@ function callTool(PDO $db, string $name, array $a) {
       return ['nombre' => count($out), 'leads' => $out];
     case 'voir_lead':
       $l = leadById($db, (int)($a['id'] ?? 0)); if (!$l) throw new RuntimeException('Lead introuvable');
-      $r = brief($l); $r['notes'] = $l['notes'] ?? ''; $r['qualification'] = $l['q'] ?? [];
+      $r = brief($l); $r['infos_sheet'] = $l['x'] ?? new stdClass(); $r['notes'] = $l['notes'] ?? ''; $r['qualification'] = $l['q'] ?? [];
       $r['historique'] = array_map(fn($h) => date('Y-m-d H:i', intdiv((int)($h['d'] ?? 0), 1000)) . ' ' . ($h['t'] ?? '') . (isset($h['u']) ? ' (' . $h['u'] . ')' : ''), $l['h'] ?? []);
       return $r;
     case 'modifier_lead':
@@ -118,7 +118,7 @@ function callTool(PDO $db, string $name, array $a) {
     case 'modifier_parametres':
       $done = [];
       foreach (DEFAULTS as $k => $def) {
-        if (!array_key_exists($k, $a) || in_array($k, ['mcp_token', 'sheet_last', 'sheet_msg'], true)) continue;
+        if (!array_key_exists($k, $a) || in_array($k, ['mcp_token', 'sheet_last', 'sheet_msg', 'sheet_map'], true)) continue;
         setSetting($db, $k, is_numeric($def) ? (float)$a[$k] : mb_substr(trim((string)$a[$k]), 0, 600)); $done[] = $k;
       }
       return 'Paramètres modifiés : ' . ($done ? implode(', ', $done) : 'aucun');
