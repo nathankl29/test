@@ -114,11 +114,11 @@ function callTool(PDO $db, string $name, array $a) {
     case 'supprimer_compte':
       $db->prepare('DELETE FROM users WHERE id=?')->execute([(int)($a['id'] ?? 0)]); return 'Compte supprimé';
     case 'lire_parametres':
-      $r = $s; unset($r['mcp_token'], $r['sheet_last']); $r['resend_key'] = $r['resend_key'] ? 'configurée' : 'absente'; return $r;
+      $r = $s; unset($r['mcp_token'], $r['sheet_last'], $r['push_token']); $r['resend_key'] = $r['resend_key'] ? 'configurée' : 'absente'; return $r;
     case 'modifier_parametres':
       $done = [];
       foreach (DEFAULTS as $k => $def) {
-        if (!array_key_exists($k, $a) || in_array($k, ['mcp_token', 'sheet_last', 'sheet_msg', 'sheet_map'], true)) continue;
+        if (!array_key_exists($k, $a) || in_array($k, ['mcp_token', 'sheet_last', 'sheet_msg', 'sheet_map', 'push_token'], true)) continue;
         setSetting($db, $k, is_numeric($def) ? (float)$a[$k] : mb_substr(trim((string)$a[$k]), 0, 600)); $done[] = $k;
       }
       return 'Paramètres modifiés : ' . ($done ? implode(', ', $done) : 'aucun');

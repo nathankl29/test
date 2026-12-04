@@ -16,7 +16,7 @@ $db->exec("CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY, data TEXT NO
 $db->exec("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)");
 
 const DEFAULTS = ['vu' => 20, 'sig' => 50, 'obj' => 800, 'oc' => 60, 'or' => 4, 'com' => 1.5, 'lp' => 40,
-  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => '', 'mcp_token' => '', 'sheet_map' => ''];
+  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => '', 'mcp_token' => '', 'sheet_map' => '', 'push_token' => ''];
 const ROLES = ['tc', 'pa', 'ad'];
 
 function out($d, int $code = 200): void { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
@@ -54,7 +54,7 @@ function visibleSettings(array $u, array $s): array {
   $keep = ['ad' => array_keys($s), 'tc' => ['vu', 'sig', 'obj', 'oc', 'or', 'aircall_id', 'aircall_pw'], 'pa' => ['com', 'lp']][$u['role']];
   $r = array_intersect_key($s, array_flip($keep));
   if (isset($r['resend_key'])) $r['resend_key'] = $r['resend_key'] ? 'configurée' : '';
-  unset($r['mcp_token']);
+  unset($r['mcp_token'], $r['push_token']);
   return $r;
 }
 function gainOf(array $l, array $s): float { $st = $l['st'] ?? ''; return $st === 'RDV vu' ? (float)$s['vu'] : ($st === 'Signé' ? (float)$s['vu'] + (float)$s['sig'] : 0.0); }
@@ -112,6 +112,10 @@ function syncSheet(PDO $db, bool $force = false): array {
   }
   $fh = fopen('php://temp', 'r+'); fwrite($fh, $csv); rewind($fh);
   $head = fgetcsv($fh, 0, ',', '"', ''); if (!$head) { setSetting($db, 'sheet_msg', 'Sheet vide'); return ['imported' => 0, 'msg' => 'Sheet vide']; }
+  $rows = []; while (($row = fgetcsv($fh, 0, ',', '"', '')) !== false) $rows[] = $row; fclose($fh);
+  return importRows($db, $head, $rows, 'Google Sheet');
+}
+function importRows(PDO $db, array $head, array $rows, string $via): array {
   $alias = ['full' => ['fullname', 'nomcomplet', 'nomprenom', 'prenomnom', 'name'], 'pre' => ['prenom', 'firstname'], 'nom' => ['nom', 'lastname', 'nomdefamille'],
     'tel' => ['telephone', 'tel', 'phonenumber', 'phone', 'numero', 'mobile', 'portable', 'natel'], 'em' => ['email', 'mail', 'adressemail', 'courriel'],
     'ville' => ['ville', 'city', 'localite', 'lieucandidat', 'lieu', 'commune', 'adresse', 'npa'], 'age' => ['age'], 'ans' => ['anneesensuisse', 'ansensuisse', 'dureetotalech', 'dureech', 'dureesuisse', 'dureetotale', 'anciennete', 'annees', 'nombredannees'], 'src' => ['source', 'campagne', 'campaignname', 'campaign', 'platform']];
@@ -126,7 +130,7 @@ function syncSheet(PDO $db, bool $force = false): array {
   $known = [];
   foreach ($db->query('SELECT data FROM leads') as $r) { $d = json_decode($r['data'], true); $k = phoneKey((string)($d['tel'] ?? '')); if ($k !== '') $known[$k] = 1; }
   $ins = $db->prepare('INSERT INTO leads(data,cons,updated) VALUES(?,?,?)'); $n = 0; $db->beginTransaction();
-  while (($row = fgetcsv($fh, 0, ',', '"', '')) !== false) {
+  foreach ($rows as $row) { if (!is_array($row)) continue;
     $get = fn($f) => isset($map[$f]) ? trim((string)($row[$map[$f]] ?? '')) : '';
     $tel = preg_replace('/^p:/i', '', $get('tel')); $k = phoneKey($tel); if ($k === '' || strlen($k) < 8 || isset($known[$k])) continue;
     $nom = trim($get('nom') . ' ' . $get('pre'));
@@ -138,7 +142,7 @@ function syncSheet(PDO $db, bool $force = false): array {
     $x = []; foreach ($extraCols as $ci => $lab) { $v = trim((string)($row[$ci] ?? '')); if ($v !== '') $x[mb_substr($lab, 0, 60)] = mb_substr($v, 0, 600); } if ($x) $d['x'] = $x;
     $ins->execute([json_encode($d, JSON_UNESCAPED_UNICODE), null, time()]); $known[$k] = 1; $n++;
   }
-  $db->commit(); fclose($fh);
+  $db->commit();
   $msg = 'Synchronisé le ' . (new DateTime('now', new DateTimeZone('Europe/Zurich')))->format('d.m.Y à H:i') . ' : ' . $n . ' nouveau' . ($n > 1 ? 'x' : '') . ' lead' . ($n > 1 ? 's' : '');
   setSetting($db, 'sheet_msg', $msg);
   return ['imported' => $n, 'msg' => $msg];

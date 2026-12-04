@@ -73,7 +73,7 @@ switch ($a) {
       if (!array_key_exists($k, $b)) continue;
       $v = $b[$k];
       if ($k === 'resend_key' && ($v === 'configurée' || $v === null)) continue;
-      if (in_array($k, ['sheet_last', 'sheet_msg', 'mcp_token', 'sheet_map'], true)) continue;
+      if (in_array($k, ['sheet_last', 'sheet_msg', 'mcp_token', 'sheet_map', 'push_token'], true)) continue;
       $v = is_numeric($def) ? (float)$v : mb_substr(trim((string)$v), 0, 600);
       $up->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
     }
@@ -82,6 +82,18 @@ switch ($a) {
   case 'mcp_token':
     csrf(); $u = need($db, ['ad']); $t = bin2hex(random_bytes(24)); setSetting($db, 'mcp_token', $t);
     out(['mcp_url' => 'https://' . ($_SERVER['HTTP_HOST'] ?? 'call.leadpartner.ch') . '/mcp.php?token=' . $t]);
+
+  case 'sheet_push':
+    $t = (string)($_GET['token'] ?? ''); $exp = (string)settings($db)['push_token'];
+    if ($exp === '' || !hash_equals($exp, $t)) out(['error' => 'jeton invalide'], 401);
+    $b = body(); $head = $b['headers'] ?? null; $rows = $b['rows'] ?? null;
+    if (!is_array($head) || !is_array($rows)) out(['error' => 'headers et rows attendus'], 400);
+    setSetting($db, 'sheet_last', time()); out(importRows($db, $head, $rows, 'Google Sheet'));
+
+  case 'push_token':
+    csrf(); $u = need($db, ['ad']); $t = (string)settings($db)['push_token'];
+    if ($t === '' || !empty(body()['new'])) { $t = bin2hex(random_bytes(24)); setSetting($db, 'push_token', $t); }
+    out(['push_url' => 'https://' . ($_SERVER['HTTP_HOST'] ?? 'call.leadpartner.ch') . '/api.php?a=sheet_push&token=' . $t]);
 
   case 'mcp_info':
     $u = need($db, ['ad']); $t = (string)settings($db)['mcp_token'];
