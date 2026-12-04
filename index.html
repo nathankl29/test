@@ -137,7 +137,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 <div id="auth" class="auth" hidden></div>
 <div class="app" hidden>
 <nav aria-label="Menu">
-  <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12.5" cy="12.5" r="9" fill="#0071e3"/><circle cx="19.5" cy="19.5" r="9" fill="#0071e3" fill-opacity=".38"/></svg><div><span class="word">relais</span><small>Prise de RDV Info LPP</small></div></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12.5" cy="12.5" r="9" fill="#0071e3"/><circle cx="19.5" cy="19.5" r="9" fill="#0071e3" fill-opacity=".38"/></svg><span class="word">relais</span></div>
   <div class="sec" id="secl">Mon espace</div>
   <a href="#dashboard" data-v="dashboard" data-r="tc"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg><span>Tableau de bord</span></a>
   <a href="#leads" data-v="leads" data-r="tc ad"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><span>Leads à appeler</span><em class="cnt" id="n-leads"></em></a>
@@ -277,7 +277,9 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
       <tr><td>Identifiant Aircall partagé</td><td class="n"><input id="a-aid" type="email" style="width:220px"></td></tr>
       <tr><td>Mot de passe Aircall partagé</td><td class="n"><input id="a-apw" type="text" style="width:220px" autocomplete="off"></td></tr>
       <tr><td>Clé API Resend (contact@info-lpp.ch)</td><td class="n"><input id="a-rk" type="password" style="width:220px" placeholder="re_..." autocomplete="off"></td></tr>
-    </tbody></table><p class="muted" id="a-rule"></p></div>
+    </tbody></table><p class="muted" id="a-rule"></p>
+    <h2 style="margin-top:18px">Connecteur Claude (MCP)</h2><p class="muted" style="margin:0 0 8px">Lien à ajouter dans Claude, Paramètres, Connecteurs, Ajouter un connecteur personnalisé. Il donne les droits admin : ne le partage pas.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="mcp-url" readonly placeholder="Aucun lien généré" style="flex:1 1 260px;font-size:13px"><button id="mcp-copy">Copier</button><button id="mcp-gen">Générer un nouveau lien</button></div></div>
   </div>
 </section>
 
@@ -421,6 +423,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#aircall')){callAt=Date.now();const l=L().find(x=>x.id===cur);l.h.push({d:+new Date(),t:'Appel lancé via Aircall'});save();toast('Appel lancé dans Aircall');setTimeout(()=>{fiche();document.querySelector('.outs')?.scrollIntoView({block:'center'})},300);return}
   if(e.target.id==='resend'){const l=L().find(x=>x.id===cur);l.h.push({d:+new Date(),t:'Mail de confirmation renvoyé'});save();fiche();toast('Mail renvoyé à '+l.em);return}
   if(e.target.closest('#logout')){api('logout',{}).finally(()=>{ME=null;showAuth(false)});return}
+  if(e.target.id==='mcp-gen'){if(e.target.dataset.sure!=='1'&&$('#mcp-url').value){e.target.dataset.sure='1';e.target.textContent='Confirmer (l\'ancien lien ne marchera plus)';return}e.target.dataset.sure='';e.target.textContent='Générer un nouveau lien';api('mcp_token',{}).then(r=>{$('#mcp-url').value=r.mcp_url;toast('Lien MCP généré')}).catch(er=>toast(er.message));return}
+  if(e.target.id==='mcp-copy'){const v=$('#mcp-url').value;if(!v)return toast('Génère d\'abord un lien');try{navigator.clipboard.writeText(v).then(()=>toast('Lien copié'),()=>{$('#mcp-url').select();toast('Sélectionné, fais Cmd+C')})}catch(_){$('#mcp-url').select()}return}
   if(e.target.id==='sh-quick'){api('sheet_sync',{}).then(st=>{load(st);render();toast(st.msg)}).catch(er=>toast(er.message));return}
   if(e.target.id==='sh-go'||e.target.id==='sh-now'){const u=$('#sh-url').value.trim();if(!u)return toast('Colle le lien du Sheet');const go=async()=>{if(e.target.id==='sh-go'){await api('save_settings',{sheet_url:u})}const st=await api('sheet_sync',{});load(st);render();toast(st.msg||'Synchronisé')};e.target.disabled=true;go().catch(er=>toast(er.message)).finally(()=>{e.target.disabled=false});return}
   if(e.target.id==='impgo'){const rows=parseImp($('#imp').value);if(!rows.length)return toast('Rien à importer');api('import',{rows}).then(st=>{load(st);$('#imp').value='';toast(st.imported+' leads importés');render()}).catch(er=>toast(er.message));return}
@@ -522,7 +526,8 @@ function admin(){const all=L().filter(RV),vu=all.filter(l=>l.fb==='vu').length,p
   $('#a-kpi2').innerHTML=K([['Commission totale',chf(real),pct(S.p.com)+' du transféré'],['Part LeadPartner',chf(sl(real)),S.p.lp+' % de la commission'],['Projection LeadPartner',chf(sl(proj)),'dossiers en cours et signés'],['Coût call center',eur(cc),'RDV vus et bonus signature']]);
   $('#a-part').innerHTML=cons.map(c=>{const m=all.filter(l=>l.cons===c);return `<tr><td><b>${c}</b></td><td class="n">${m.length}</td><td class="n">${m.filter(l=>l.fb==='vu').length}</td><td class="n">${m.filter(l=>l.fb==='pasvu').length}</td><td class="n"${m.filter(late).length?' style="color:var(--red);font-weight:600"':''}>${m.filter(late).length}</td><td class="n">${chf(m.reduce((a,l)=>a+(l.dos==='Transféré'?l.mt||0:0),0))}</td><td class="n">${chf(sl(m.reduce((a,l)=>a+comT(l),0)))}</td></tr>`}).join('');
   $('#a-com').value=S.p.com;$('#a-lp').value=S.p.lp;$('#a-vu').value=S.p.vu;$('#a-sig').value=S.p.sig;$('#a-obj').value=S.p.obj;$('#a-oc').value=S.p.oc;$('#a-or').value=S.p.or;$('#a-aid').value=S.p.aircall_id||'';$('#a-apw').value=S.p.aircall_pw||'';$('#a-rk').value='';$('#a-rk').placeholder=S.p.resend_key?'Clé configurée':'re_...';
-  $('#a-rule').textContent=`Exemple : CHF 100'000 transférés donnent ${chf(1e5*S.p.com/100)} de commission, soit ${chf(sl(1e5*S.p.com/100))} pour LeadPartner et ${chf(sp(1e5*S.p.com/100))} pour le partenaire.`}
+  mcpInfo();$('#a-rule').textContent=`Exemple : CHF 100'000 transférés donnent ${chf(1e5*S.p.com/100)} de commission, soit ${chf(sl(1e5*S.p.com/100))} pour LeadPartner et ${chf(sp(1e5*S.p.com/100))} pour le partenaire.`}
+function mcpInfo(){api('mcp_info').then(r=>{$('#mcp-url').value=r.mcp_url||''}).catch(()=>{})}
 function dossiers(){const f=$('#dp').value;
   $('#d-all').innerHTML=L().filter(l=>RV(l)&&(!f||l.cons===f)).sort((a,b)=>b.rdv-a.rdv).map(l=>{const t=comT(l)||comP(l),pr=!comT(l);return `<tr class="click" data-id="${l.id}"><td><b>${esc(l.nom)}</b></td><td>${esc(l.cons)}</td><td style="white-space:nowrap">${fr(l.rdv)}</td><td>${l.fb==='vu'?'Vu':l.fb==='pasvu'?'Pas vu':late(l)?'<b style="color:var(--red)">En retard</b>':'À venir'}</td><td>${esc(l.dos||'')}</td><td class="n">${l.est?chf(l.est):''}</td><td class="n">${l.mt?chf(l.mt):''}</td><td class="n">${t?chf(t):''}</td><td class="n">${t?chf(sl(t)):''}${t&&pr?'<br><span class="muted">projection</span>':''}</td><td class="n">${t?chf(sp(t)):''}</td></tr>`}).join('')}
 function equipe(){const R0={tc:'Téléconseiller',pa:'Partenaire',ad:'Admin'};

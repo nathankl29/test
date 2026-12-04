@@ -1,6 +1,6 @@
 Options -Indexes
 DirectoryIndex index.html
-<FilesMatch "\.(sqlite|db|md|src\.html)$">
+<FilesMatch "(\.(sqlite|db|md)|\.src\.html|^lib\.php)$">
   Require all denied
 </FilesMatch>
 RewriteEngine On
