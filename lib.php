@@ -100,7 +100,7 @@ function phoneKey(string $t): string { $d = preg_replace('/\D/', '', $t); return
 function syncSheet(PDO $db, bool $force = false): array {
   $s = settings($db); $url = trim((string)$s['sheet_url']);
   if ($url === '') return ['imported' => 0, 'msg' => ''];
-  if (!$force && time() - (int)$s['sheet_last'] < 300) return ['imported' => 0, 'msg' => (string)$s['sheet_msg']];
+  if (!$force && time() - (int)$s['sheet_last'] < 120) return ['imported' => 0, 'msg' => (string)$s['sheet_msg']];
   setSetting($db, 'sheet_last', time());
   if (!preg_match('#/spreadsheets/d/([a-zA-Z0-9_-]+)#', $url, $m)) { setSetting($db, 'sheet_msg', 'Lien de Sheet invalide'); return ['imported' => 0, 'msg' => 'Lien de Sheet invalide']; }
   $gid = preg_match('/[#&?]gid=(\d+)/', $url, $g) ? $g[1] : '0';
