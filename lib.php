@@ -16,7 +16,7 @@ $db->exec("CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY, data TEXT NO
 $db->exec("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)");
 
 const DEFAULTS = ['vu' => 20, 'sig' => 50, 'obj' => 800, 'oc' => 60, 'or' => 4, 'com' => 1.5, 'lp' => 40,
-  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => '', 'mcp_token' => '', 'sheet_map' => '', 'push_token' => ''];
+  'aircall_id' => '', 'aircall_pw' => '', 'resend_key' => '', 'mail_from' => 'Info LPP <contact@info-lpp.ch>', 'sheet_url' => '', 'sheet_last' => 0, 'sheet_msg' => '', 'mcp_token' => '', 'sheet_map' => '', 'push_token' => '', 'calendly' => '', 'calendly_token' => ''];
 const ROLES = ['tc', 'pa', 'ad'];
 
 function out($d, int $code = 200): void { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
@@ -51,9 +51,10 @@ function visible(array $u, array $leads): array {
   return array_map(function ($l) { unset($l['est'], $l['mt']); return $l; }, $leads);
 }
 function visibleSettings(array $u, array $s): array {
-  $keep = ['ad' => array_keys($s), 'tc' => ['vu', 'sig', 'obj', 'oc', 'or', 'aircall_id', 'aircall_pw'], 'pa' => ['com', 'lp']][$u['role']];
+  $keep = ['ad' => array_keys($s), 'tc' => ['vu', 'sig', 'obj', 'oc', 'or', 'aircall_id', 'aircall_pw', 'calendly'], 'pa' => ['com', 'lp']][$u['role']];
   $r = array_intersect_key($s, array_flip($keep));
   if (isset($r['resend_key'])) $r['resend_key'] = $r['resend_key'] ? 'configurée' : '';
+  if (isset($r['calendly_token'])) $r['calendly_token'] = $r['calendly_token'] ? 'configurée' : '';
   unset($r['mcp_token'], $r['push_token']);
   return $r;
 }

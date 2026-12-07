@@ -42,7 +42,7 @@ switch ($a) {
   case 'save_leads':
     csrf(); $u = need($db); $s = settings($db); $in = body()['leads'] ?? [];
     $get = $db->prepare('SELECT data FROM leads WHERE id=?'); $put = $db->prepare('UPDATE leads SET data=?, cons=?, updated=? WHERE id=?');
-    $allowed = ['tc' => ['st', 't', 'last', 'rdv', 'cons', 'cb', 'notes', 'h', 'q'], 'pa' => ['fb', 'est', 'dos', 'mt', 'st', 'h'], 'ad' => null][$u['role']];
+    $allowed = ['tc' => ['st', 't', 'last', 'rdv', 'cons', 'cb', 'notes', 'h', 'q', 'cal', 'calev'], 'pa' => ['fb', 'est', 'dos', 'mt', 'st', 'h'], 'ad' => null][$u['role']];
     $db->beginTransaction();
     foreach ($in as $n) {
       if (!is_array($n) || empty($n['id'])) continue;
@@ -59,7 +59,7 @@ switch ($a) {
       if ($u['role'] === 'pa' && !in_array($new['st'] ?? '', ['RDV vu', 'Signé', 'Annulé', 'RDV fixé'], true)) $new['st'] = $old['st'];
       if (($new['st'] ?? '') === 'RDV fixé' && (($old['st'] ?? '') !== 'RDV fixé' || ($old['rdv'] ?? null) !== ($new['rdv'] ?? null))) {
         if ($u['role'] === 'tc') $new['by'] = $u['name'];
-        if (sendConfirm($new, $s)) $new['h'][] = ['d' => (int)(microtime(true) * 1000), 't' => 'Mail de confirmation envoyé depuis contact@info-lpp.ch', 'u' => 'Relais'];
+        if (empty($new['cal']) && sendConfirm($new, $s)) $new['h'][] = ['d' => (int)(microtime(true) * 1000), 't' => 'Mail de confirmation envoyé depuis contact@info-lpp.ch', 'u' => 'Relais'];
       }
       $put->execute([json_encode($new, JSON_UNESCAPED_UNICODE), $new['cons'] ?? null, time(), (int)$n['id']]);
     }
@@ -72,7 +72,7 @@ switch ($a) {
     foreach (DEFAULTS as $k => $def) {
       if (!array_key_exists($k, $b)) continue;
       $v = $b[$k];
-      if ($k === 'resend_key' && ($v === 'configurée' || $v === null)) continue;
+      if (in_array($k, ['resend_key', 'calendly_token'], true) && ($v === 'configurée' || $v === null || $v === '')) continue;
       if (in_array($k, ['sheet_last', 'sheet_msg', 'mcp_token', 'sheet_map', 'push_token'], true)) continue;
       $v = is_numeric($def) ? (float)$v : mb_substr(trim((string)$v), 0, 600);
       $up->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
@@ -94,6 +94,13 @@ switch ($a) {
     csrf(); $u = need($db, ['ad']); $t = (string)settings($db)['push_token'];
     $bb = body(); if (isset($bb['set']) && preg_match('/^[a-f0-9]{48}$/', (string)$bb['set'])) { $t = $bb['set']; setSetting($db, 'push_token', $t); } elseif ($t === '' || !empty($bb['new'])) { $t = bin2hex(random_bytes(24)); setSetting($db, 'push_token', $t); }
     out(['push_url' => 'https://' . ($_SERVER['HTTP_HOST'] ?? 'call.leadpartner.ch') . '/api.php?a=sheet_push&token=' . $t]);
+
+  case 'calendly_event':
+    csrf(); need($db); $uri = (string)(body()['uri'] ?? ''); $tok = (string)settings($db)['calendly_token'];
+    if ($tok === '' || !preg_match('#^https://api\.calendly\.com/scheduled_events/[A-Za-z0-9-]+$#', $uri)) out(['start' => null]);
+    $ch = curl_init($uri); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $tok]]);
+    $r = json_decode((string)curl_exec($ch), true); curl_close($ch);
+    $st = $r['resource']['start_time'] ?? null; out(['start' => $st ? strtotime($st) * 1000 : null]);
 
   case 'mcp_info':
     $u = need($db, ['ad']); $t = (string)settings($db)['mcp_token'];
