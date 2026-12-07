@@ -14,6 +14,39 @@
    LAYOUT: barre latérale claire, barre du haut avec recherche, cartes arrondies 20px */
 :root{color-scheme:light;--bg:#eef2f8;--ink:#1d1d1f;--mut:#86868b;--line:rgba(0,0,0,.08);--soft:#f0f0f3;--blue:#0071e3;--red:#d13b3b;--org:#e07a1f;--yel:#f0c419;--ok:#1f9d55;--sh:0 1px 2px rgba(0,0,0,.05),0 1px 1px rgba(0,0,0,.03)}
 *{box-sizing:border-box;min-width:0}
+.lbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:var(--sh);margin-bottom:12px;position:sticky;top:51px;z-index:6}
+.lbar-nav{display:flex;align-items:center;gap:4px;padding-right:14px;border-right:1px solid var(--line)}.lbar-nav .muted{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.ib{min-height:34px;min-width:34px;padding:0;display:inline-grid;place-items:center;box-shadow:none;border-color:transparent;background:transparent}.ib:hover{background:var(--soft)}.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lbar-id{display:flex;gap:12px;align-items:center}.lbar-id .big-av{width:44px;height:44px;font-size:15px}.lname{font-family:Poppins,Inter,sans-serif;font-weight:600;font-size:20px;line-height:1.2}.lbar-id .chips{margin-top:4px}
+.chip.strong{background:rgba(0,113,227,.1);color:var(--blue);font-weight:600}
+.lbar-call{display:flex;align-items:center;gap:14px}.lbar-call .phone{font-size:19px}.lbar-call .bigcall{min-height:46px;padding:0 22px}
+.f3{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:12px;align-items:start}
+.fc{display:grid;gap:12px}
+.f3 h3{font-family:Poppins,Inter,sans-serif;font-size:15px;font-weight:600;margin:0 0 10px}
+.cardh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.cardh h3{margin:0}
+.pcard,.acard{position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto}
+.kv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #f0f2f6;font-size:13px}.kv span{color:var(--mut)}.kv b{font-weight:500;overflow-wrap:anywhere}
+.rdvbox{margin-top:12px;background:rgba(31,157,85,.08);border-radius:12px;padding:10px 12px;display:grid;gap:2px;font-size:13px}.rdvbox span:first-child{font-size:11px;font-weight:600;color:var(--ok)}
+.emp{list-style:none;margin:0;padding:0;display:grid;gap:6px}.emp li{font-size:13px;padding:8px 10px;background:#f7f9fc;border-radius:10px}
+details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:550}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.stepper button{display:flex;align-items:center;gap:8px;box-shadow:none;border-radius:20px;min-height:34px;padding:0 10px 0 6px;font-size:13px;color:var(--mut);white-space:nowrap}
+.stepper i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:11px;font-weight:600}
+.stepper button.on{border-color:var(--blue);color:var(--blue)}.stepper button.on i{background:var(--blue);color:#fff}.stepper button.done i{background:rgba(0,113,227,.15);color:var(--blue)}
+.stepbody q{quotes:none;display:block;font-size:16px;line-height:1.55;background:#f7f9fc;border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:12px 16px;margin-bottom:12px}
+.objs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.objb{min-height:30px;font-size:12.5px;padding:0 12px;border-radius:20px;box-shadow:none}.objb.on{background:rgba(224,122,31,.12);border-color:transparent;color:#b55d10}
+.objans{margin-top:8px;font-size:14px;background:rgba(224,122,31,.08);border-radius:10px;padding:10px 12px}
+.outs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 0}.outs button{min-height:42px;display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:0 10px;font-size:13px;white-space:nowrap}.outs kbd{font:inherit;font-size:11px;background:var(--soft);color:var(--mut);border-radius:5px;padding:0 6px}.outs button.r kbd{background:rgba(255,255,255,.25);color:#fff}
+.concl-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.concl-f .kbd{margin:0 0 0 auto}
+.f3 textarea#nt{min-height:56px}
+.concl{position:sticky;bottom:12px;z-index:4;box-shadow:0 -6px 24px rgba(20,40,80,.10)}
+.stepbody .qual{grid-template-columns:1fr 1fr;gap:8px 16px}
+.stepbody q{font-size:15px}
+.tl li.isnote>div:last-child{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:4px}
+.k-note:before{border-color:#111!important}.k-note .tl-k{color:#111}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:2px}.seg button{border:0;box-shadow:none;background:transparent;min-height:28px;padding:0 10px;font-size:12px;border-radius:8px;color:var(--mut)}.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+@media(max-width:1250px){.f3{grid-template-columns:260px minmax(0,1fr)}.acard{grid-column:1/-1;position:static;max-height:none}}
+@media(max-width:900px){.f3{grid-template-columns:1fr}.pcard{position:static;max-height:none}.lbar{grid-template-columns:1fr;position:static}.lbar-nav{border:0}.outs{grid-template-columns:1fr 1fr}}
+
 .fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:start}.fl.fl-r{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 .fhead{position:sticky;top:51px;z-index:5}
 details.card>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}details.card>summary::-webkit-details-marker{display:none}details.card>summary:after{content:"Afficher";font-size:12px;color:var(--blue);font-weight:550}details.card[open]>summary:after{content:"Masquer"}details.card[open]>summary{margin-bottom:10px}
@@ -377,49 +410,60 @@ function dash(){$('#d-today').innerHTML=[['Appels aujourd\'hui',tdc().c,S.p.oc],
 }
 
 let cur=null;
-function leads(){
+function leads(){const hd0=document.querySelector('#v-leads .head');if(hd0)hd0.hidden=!!cur;
   $('#l-list').hidden=!!cur;$('#l-fiche').hidden=!cur;if(cur)return fiche();
   const q=$('#q').value.toLowerCase(),f=$('#fs').value;
   const rows=L().filter(l=>(!f||l.st===f)&&(!q||(l.nom+l.tel+l.ville).toLowerCase().includes(q)));
   $('#n-leads').textContent=L().filter(l=>['À appeler','Rappel','Injoignable'].includes(l.st)).length;$('#l-count').textContent=L().filter(l=>['À appeler','Rappel','Injoignable'].includes(l.st)).length+' leads à traiter';
   $('#l-body').innerHTML=rows.map(l=>`<tr class="click" data-id="${l.id}"><td><b>${esc(l.nom)}</b></td><td style="white-space:nowrap">${esc(l.tel)}</td><td>${esc(l.ville)}</td><td class="n">${l.t}</td><td>${l.last?frh(l.last):'Jamais'}</td><td>${tag(l.st)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Aucun lead pour ce filtre.</td></tr>';
 }
-let TPL='focus';try{TPL=localStorage.getItem('crm-tpl2')||'focus'}catch(e){}
+let TPL='v3';let ACTF='all',SSTEP=0;
 function fiche(){
-  const l=L().find(x=>x.id===cur);if(!l){cur=null;return leads()}const q=l.q||[],mm=t=>{const s=Math.floor(t/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-  const [nom,pre]=[l.nom.split(' ')[0],l.nom.split(' ').slice(1).join(' ')],ag=who().n.split(' ')[0],cn=l.cons||cons[0]||'notre conseiller';l.h=l.h||[];
+  const l=L().find(x=>x.id===cur);if(!l){cur=null;return leads()}
+  const hd=document.querySelector('#v-leads .head');if(hd)hd.hidden=true;
+  l.h=l.h||[];const q=l.q||[],mm=t=>{const s=Math.floor(t/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  const [nom,pre]=[l.nom.split(' ')[0],l.nom.split(' ').slice(1).join(' ')],ag=who().n.split(' ')[0],cn=l.cons||cons[0]||'notre conseiller',x=l.x||{};
+  const metier=x['Métier']||x['Metier']||'',emp=x['Employeur(s) Suisse']||x['Employeurs Suisse']||'';
   const ico='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>';
-  const call=callAt?`<div class="oncall">En appel <span id="ctimer">${mm(Date.now()-callAt)}</span><button id="endcall">Appel terminé</button></div>`:`<a class="bigcall" id="aircall" href="tel:${esc(l.tel.replace(/ /g,''))}">${ico}Appeler avec Aircall</a>`;
-  const head=`<div class="fhead"><div class="idt"><div class="big-av">${esc(pre[0]||'')}${esc(nom[0])}</div><div><h1>${esc(pre)} ${esc(nom)}</h1>
-    <div class="chips">${tag(l.st)}${l.ville?`<span class="chip">${esc(l.ville)}</span>`:''}${l.age?`<span class="chip">${l.age} ans</span>`:''}${l.ans?`<span class="chip">${l.ans} ans en Suisse</span>`:''}${l.src?`<span class="chip">${esc(l.src)}</span>`:''}${l.x&&(l.x['Métier']||l.x['Metier'])?`<span class="chip">${esc(l.x['Métier']||l.x['Metier'])}</span>`:''}<span class="chip">${l.t||0} tentative${l.t>1?'s':''}</span>${l.rdv&&l.st==='RDV fixé'?`<span class="chip">RDV ${frh(l.rdv)} avec ${esc(l.cons)}</span>`:''}</div></div></div>
-    <div class="callbox"><div class="phone">${esc(l.tel)}<button data-copytel="${esc(l.tel)}">Copier</button></div>${call}<a href="https://workspace.aircall.io/" target="_blank" rel="noopener" class="muted" style="text-decoration:none">Ouvrir Aircall Web</a></div></div>`;
-  const infos=`<div class="card"><h2>Infos du lead</h2><dl style="margin:0"><dt>E-mail</dt><dd>${esc(l.em||'Non renseigné')}</dd><dt>Ville</dt><dd>${esc(l.ville||'Non renseignée')}</dd><dt>Âge</dt><dd>${l.age?l.age+' ans':'Non renseigné'}</dd><dt>En Suisse</dt><dd>${l.ans?l.ans+' ans':'Non renseigné'}</dd><dt>Source</dt><dd>${esc(l.src||'')}</dd><dt>Conseiller</dt><dd>${esc(l.cons||'Pas encore attribué')}</dd>${Object.entries(l.x||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd style="font-weight:500">${esc(v).replace(/\n/g,'<br>')}</dd>`).join('')}</dl></div>`;
+  const list=L(),idx=list.findIndex(y=>y.id===cur);
+  const call=callAt?`<div class="oncall">En appel <span id="ctimer">${mm(Date.now()-callAt)}</span><button id="endcall">Raccroché</button></div>`:`<a class="bigcall" id="aircall" href="tel:${esc(l.tel.replace(/ /g,''))}">${ico}Appeler</a>`;
+  // barre lead
+  const bar=`<div class="lbar">
+    <div class="lbar-nav"><button id="back" style="min-height:34px;padding:0 12px;box-shadow:none">Liste</button><span class="muted">${idx+1} / ${list.length}</span><button data-step="-1" class="ib" aria-label="Lead précédent"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button data-step="1" class="ib" aria-label="Lead suivant"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="lbar-id"><div class="big-av">${esc((pre[0]||'')+(nom[0]||''))}</div><div><div class="lname">${esc(pre)} ${esc(nom)}</div><div class="chips">${tag(l.st)}${metier?`<span class="chip">${esc(metier)}</span>`:''}${l.ans?`<span class="chip strong">${l.ans} ans en Suisse</span>`:''}${l.ville?`<span class="chip">${esc(l.ville)}</span>`:''}<span class="chip">${l.t||0} tentative${l.t>1?'s':''}</span></div></div></div>
+    <div class="lbar-call"><div class="phone">${esc(l.tel)}<button data-copytel="${esc(l.tel)}" class="ib" aria-label="Copier le numéro"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button></div>${call}</div>
+  </div>`;
+  // profil
+  const row=(k,v)=>v?`<div class="kv"><span>${k}</span><b>${v}</b></div>`:'';
+  const extras=Object.entries(x).filter(([k])=>!/^m[ée]tier$|^employeur/i.test(k));
+  const profil=`<div class="card pcard"><h3>Profil</h3>
+    ${row('E-mail',esc(l.em||''))}${row('Âge',l.age?l.age+' ans':'')}${row('Ville',esc(l.ville||''))}${row('En Suisse',l.ans?l.ans+' ans':'')}${row('Source',esc(l.src||''))}${row('Conseiller',esc(l.cons||''))}
+    ${l.rdv&&l.st!=='À appeler'?`<div class="rdvbox"><span>RDV</span><b>${frh(l.rdv)}</b><span>avec ${esc(l.cons||'')}</span></div>`:''}
+    ${emp?`<h3 style="margin-top:16px">Parcours en Suisse</h3><ul class="emp">${emp.split(/\n/).filter(Boolean).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}
+    ${extras.length?`<details class="more"><summary>Plus d'infos</summary>${extras.map(([k,v])=>row(esc(k),esc(v).replace(/\n/g,'<br>'))).join('')}</details>`:''}</div>`;
+  // déroulé d'appel
+  const steps=[['Accroche',`<q>Bonjour, je suis bien avec ${esc(pre)} ${esc(nom)} ? Ici ${esc(ag)} pour Info LPP. Vous avez fait une demande au sujet de votre 2e pilier.</q>`],
+    ['Qualification',`<q>${l.ans?`Vous avez travaillé ${l.ans} ans en Suisse, c'est bien ça ?`:'Vous avez travaillé en Suisse, pendant combien d\'années ?'} Vous avez changé d'employeur ou quitté la Suisse depuis ?</q><div class="qual">${Q.map((t,i)=>`<label><input type="checkbox" data-q="${i}"${q.includes(i)?' checked':''}>${t}</label>`).join('')}</div>`],
+    ['Proposition',`<q>${esc(cn)}, notre conseiller, fait le point gratuitement avec vous en 20 minutes par téléphone. Je vous propose demain à 10h00 ou à 17h30, qu'est-ce qui vous arrange ?</q>`],
+    ['Verrouillage',`<q>Parfait, vous recevez la confirmation par mail${l.em?' à '+esc(l.em):''}. Gardez sous la main votre dernier certificat de prévoyance.</q>`]];
+  const obj=[['Pas le temps','Le RDV dure 20 minutes par téléphone, je vous propose tôt le matin ou en fin de journée.'],['C\'est payant ?','Non, le bilan est gratuit et sans engagement.'],['Rien en 2e pilier','Si vous avez été salarié en Suisse, des cotisations ont été versées. '+esc(cn)+' vérifie avec vous.'],['Envoyez un mail','Avec plaisir, et on cale déjà un créneau pour en parler.']];
+  const flow=`<div class="card"><div class="cardh"><h3>Déroulé de l'appel</h3><span class="muted">${q.length}/4 critères</span></div>
+    <div class="stepper">${steps.map((s,i)=>`<button data-sstep="${i}" class="${i===SSTEP?'on':''}${i<SSTEP?' done':''}"><i>${i+1}</i>${s[0]}</button>`).join('')}</div>
+    <div class="stepbody">${steps[SSTEP][1]}</div>
+    <div class="objs"><span class="muted">Objections :</span>${obj.map((o,i)=>`<button class="objb" data-obj="${i}">${o[0]}</button>`).join('')}</div><div id="objans" class="objans" hidden></div></div>`;
+  const concl=`<div class="card concl"><h3>Conclure l'appel</h3>
+    <textarea id="nt" placeholder="Note de l'appel (facultatif) : ce que le lead a dit, sa situation, quand le rappeler"></textarea>
+    <div class="outs">${OUT.map((o,i)=>`<button data-o="${i}"${o[1]==='RDV fixé'?' class="r"':''}><kbd>${i+1}</kbd>${o[0]}</button>`).join('')}</div>
+    <div id="extra"></div>
+    <div class="concl-f"><button id="svn">Enregistrer la note seule</button>${l.st==='RDV fixé'?'<button id="an">Annuler le RDV</button>':''}<span class="kbd"><kbd>A</kbd> appeler · <kbd>N</kbd> suivant</span></div></div>`;
+  // activité
   const kind=x=>x.n?'note':/^Mail/.test(x.t)?'mail':/^Retour|^Dossier/.test(x.t)?'part':x.r||/^RDV fixé/.test(x.t)?'rdv':x.c||/^Appel/.test(x.t)?'call':'sys';
   const KL={call:'Appel',rdv:'RDV',mail:'Mail',part:'Partenaire',note:'Note',sys:'Info'};
-  const ev=l.h.filter(x=>!x.n).slice().reverse();
-  const hist=`<div class="card"><h2>Historique <span class="muted" style="font-weight:400">${ev.length}</span></h2><ul class="tl">${ev.map(x=>`<li class="k-${kind(x)}"><div class="tl-h"><span class="tl-k">${KL[kind(x)]}</span><span class="muted">${frh(x.d)}${x.u?' · '+esc(x.u):''}</span></div><div>${esc(x.t)}</div></li>`).join('')||'<li class="k-sys"><div class="muted">Pas encore appelé</div></li>'}</ul></div>`;
-  const qual=`<h2>Qualification <span class="muted" style="font-weight:400">${q.length}/4</span></h2><div class="qual">${Q.map((x,i)=>`<label><input type="checkbox" data-q="${i}"${q.includes(i)?' checked':''}>${x}</label>`).join('')}</div>`;
-  const res=`<h2>Résultat de l'appel</h2><div class="outs">${OUT.map((o,i)=>`<button data-o="${i}"${o[1]==='RDV fixé'?' class="r"':''}>${o[0]}</button>`).join('')}</div><div id="extra"></div><p class="kbd">Raccourcis : <kbd>1</kbd> à <kbd>5</kbd> résultat, <kbd>A</kbd> appeler, <kbd>N</kbd> lead suivant</p>`;
-  const nl=l.h.filter(x=>x.n).slice().reverse();
-  const noteIn=`<div class="card"><h2>Ajouter une note</h2><textarea id="nt" placeholder="Ce que le lead a dit, sa situation, le meilleur moment pour le rappeler"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="p" id="svn">Enregistrer la note</button>${l.st==='RDV fixé'?'<button id="an">RDV annulé</button>':''}</div></div>`;
-  const notesL=`<div class="card"><h2>Notes <span class="muted" style="font-weight:400">${nl.length+(l.notes?1:0)}</span></h2><div class="notes" style="margin-top:0">${nl.map(x=>`<div class="note"><div class="tl-h"><b>${esc(x.u||'Moi')}</b><span class="muted">${frh(x.d)}</span></div><div>${esc(x.t).replace(/\n/g,'<br>')}</div></div>`).join('')}${l.notes?`<div class="note"><div>${esc(l.notes).replace(/\n/g,'<br>')}</div></div>`:''}${!nl.length&&!l.notes?'<p class="muted" style="margin:0">Aucune note pour l\'instant.</p>':''}</div></div>`;
-  const mailC=l.st==='RDV fixé'?`<details class="card"><summary><b>Mail de confirmation envoyé</b></summary>${mailHtml(l)}</details>`:'';
-  const script=`<details class="card sc"${l.t?'':' open'}><summary><h2 style="display:inline">Script d'appel</h2></summary>
-    <div class="t">Accroche</div><q>Bonjour, je suis bien avec ${esc(pre)} ${esc(nom)} ? Ici ${esc(ag)} pour Info LPP. Vous avez fait une demande sur notre site au sujet de votre 2e pilier.</q>
-    <div class="t">Qualification</div><q>${l.ans?`Vous avez travaillé ${l.ans} ans en Suisse, c'est bien ça ?`:'Vous avez travaillé en Suisse, pendant combien d\'années ?'} Vous avez changé d'employeur ou quitté la Suisse depuis ?</q>
-    <div class="t">Proposition de RDV</div><q>${esc(cn)}, notre conseiller, fait le point gratuitement avec vous en 20 minutes par téléphone. Je vous propose demain à 10h00 ou à 17h30, qu'est-ce qui vous arrange ?</q>
-    <div class="t">Verrouillage</div><q>Parfait, vous recevez la confirmation par mail${l.em?' à '+esc(l.em):''}. Gardez sous la main votre dernier certificat de prévoyance.</q>
-    <details><summary>Objection : « Je n'ai pas le temps »</summary><p>Le RDV dure 20 minutes par téléphone, je vous propose tôt le matin ou en fin de journée.</p></details>
-    <details><summary>Objection : « C'est payant ? »</summary><p>Non, le bilan est gratuit et sans engagement.</p></details>
-    <details><summary>Objection : « Je n'ai rien en 2e pilier »</summary><p>Si vous avez été salarié en Suisse, des cotisations ont été versées. ${esc(cn)} vérifie avec vous.</p></details></details>`;
-  const step=(n,done,title,body)=>`<div class="card step${done?' done':''}"><div class="n">${n}</div><div><h2>${title}</h2>${body}</div></div>`;
-  const act=`<div class="grid">${script}<div class="card">${qual}</div><div class="card">${res}</div>${noteIn}</div>`,side=`<div class="grid">${infos}${notesL}${hist}${mailC}</div>`;
-  const body=TPL==='infos'?`<div class="fl"><div>${side}</div><div class="fl-a">${act}</div></div>`:`<div class="fl fl-r"><div class="fl-a">${act}</div><div>${side}</div></div>`;
-  const idx=L().findIndex(x=>x.id===cur);
-  $('#l-fiche').innerHTML=`${sess?`<div class="sess"><span>Session d'appels <b class="live" id="stimer">${mm(Date.now()-sess.s)}</b></span><span><b>${sess.c}</b> appels</span><span><b>${sess.r}</b> RDV</span><span class="muted">Encore ${L().filter(x=>['À appeler','Rappel','Injoignable'].includes(x.st)).length} leads</span><button class="sp" id="endsess">Terminer la session</button></div>`:''}
-  <div class="fbar"><div class="nav2"><button id="back">Retour à la liste</button><button data-step="-1" aria-label="Lead précédent">Précédent</button><button data-step="1" aria-label="Lead suivant">Suivant</button></div>
-  <div class="tpl" role="tablist" aria-label="Mise en page de la fiche">${[['focus','Appel d\'abord'],['infos','Infos d\'abord']].map(t=>`<button data-tpl="${t[0]}"${TPL===t[0]?' class="on"':''}>${t[1]}</button>`).join('')}</div></div>
-  ${head}${body}`;
+  let ev=l.h.slice().reverse();if(l.notes)ev.push({t:l.notes,n:1,d:0});
+  const evf=ev.filter(x=>ACTF==='all'||(ACTF==='note'?x.n:!x.n));
+  const act=`<div class="card acard"><div class="cardh"><h3>Activité</h3><div class="seg">${[['all','Tout'],['note','Notes'],['ev','Appels']].map(f=>`<button data-actf="${f[0]}"${ACTF===f[0]?' class="on"':''}>${f[1]}</button>`).join('')}</div></div>
+    <ul class="tl">${evf.map(x=>`<li class="k-${kind(x)}${x.n?' isnote':''}"><div class="tl-h"><span class="tl-k">${KL[kind(x)]}</span><span class="muted">${x.d?frh(x.d):''}${x.u?' · '+esc(x.u):''}</span></div><div>${esc(x.t).replace(/\n/g,'<br>')}</div>${/^Mail de confirmation/.test(x.t)&&l.st==='RDV fixé'?`<details class="more"><summary>Voir le mail</summary>${mailHtml(l)}</details>`:''}</li>`).join('')||'<li class="k-sys"><div class="muted">Rien pour l\'instant</div></li>'}</ul></div>`;
+  $('#l-fiche').innerHTML=`${sess?`<div class="sess"><span>Session d'appels <b class="live" id="stimer">${mm(Date.now()-sess.s)}</b></span><span><b>${sess.c}</b> appels</span><span><b>${sess.r}</b> RDV</span><span class="muted">Encore ${L().filter(x=>['À appeler','Rappel','Injoignable'].includes(x.st)).length} leads</span><button class="sp" id="endsess">Terminer la session</button></div>`:''}${bar}<div class="f3">${profil}<div class="fc">${flow}${concl}</div>${act}</div>`;
 }
 function mailHtml(l){const d=new Date(l.rdv),j=d.toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}),hh=d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}),nm=l.nom.split(' ');
   return `<div class="mail"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><b>Mail de confirmation</b></div>
@@ -430,6 +474,7 @@ function slotsHtml(c){if(!c)return '<p class="muted">Aucun partenaire. L\'admin 
   while(n<3){d=new Date(+d+day);if(d.getDay()%6===0)continue;n++;const sl=[];for(let hh=9;hh<18;hh++)for(const mi of[0,30]){const t=new Date(d);t.setHours(hh,mi,0,0);if(!taken.has(+t)&&(hh*7+mi+n*3)%4)sl.push(t)}
     out+=`<div class="dayl">${esc(d.toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))}</div><div class="slots">${sl.slice(0,8).map(t=>`<button data-slot="${+t}">${t.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})}</button>`).join('')}</div>`}
   return `<p class="muted" style="margin:0">Créneaux libres de ${esc(c)}</p>`+out}
+function takeNote(l){const n=$('#nt');const v=n&&n.value.trim();if(v){l.h=l.h||[];l.h.push({d:Date.now(),t:v,n:1,u:ME.name})}}
 function afterCall(isRdv){callAt=null;if(sess){sess.c++;if(isRdv)sess.r++;setTimeout(()=>$('#next').click(),700)}}
 function setSt(l,st,txt,fl){l.st=st;l.h=l.h||[];l.h.push({d:Date.now(),t:txt||st,...(fl||{})});save();render();toast(txt||st)}
 document.addEventListener('click',e=>{
@@ -439,9 +484,9 @@ document.addEventListener('click',e=>{
     if(st==='RDV fixé'||st==='Rappel'){const d=new Date(+now+day);d.setHours(10,0,0,0);const z=n=>String(n).padStart(2,'0'),v=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T10:00';
       const miss=Q.length-(l.q||[]).length;
       $('#extra').innerHTML=(st==='RDV fixé'?`${miss?`<p class="muted" style="color:#b55d10">${miss} critère(s) de qualification non coché(s).</p>`:''}<div id="slots">${slotsHtml(cons[0])}</div>`:'')+`<label class="muted" for="dt">${st==='RDV fixé'?'Date du RDV':'Rappeler le'}</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px"><input id="dt" type="datetime-local" value="${v}">${st==='RDV fixé'?`<select id="cs">${cons.map(c=>`<option>${c}</option>`).join('')}</select>`:''}<button class="p" id="ok" data-st="${st}">Valider</button></div>`;return}
-    l.t=(l.t||0)+1;l.last=Date.now();setSt(l,st,txt,{c:1});afterCall(false);return}
+    l.t=(l.t||0)+1;l.last=Date.now();takeNote(l);setSt(l,st,txt,{c:1});SSTEP=0;afterCall(false);return}
   if(e.target.id==='ok'){const l=L().find(x=>x.id===cur),st=e.target.dataset.st,d=+new Date($('#dt').value);if(!d)return toast('Choisis une date');l.t=(l.t||0)+1;l.last=Date.now();
-    if(st==='RDV fixé'){if(!$('#cs')||!$('#cs').value)return toast('Aucun partenaire : créez-en un dans Équipe');l.rdv=d;l.cons=$('#cs').value}else l.cb=d;setSt(l,st,st==='RDV fixé'?'RDV fixé pour le '+frh(d)+' avec '+l.cons:'Rappel prévu le '+frh(d),{c:1,r:st==='RDV fixé'?1:0});afterCall(st==='RDV fixé');return}
+    if(st==='RDV fixé'){if(!$('#cs')||!$('#cs').value)return toast('Aucun partenaire : créez-en un dans Équipe');l.rdv=d;l.cons=$('#cs').value}else l.cb=d;takeNote(l);SSTEP=0;setSt(l,st,st==='RDV fixé'?'RDV fixé pour le '+frh(d)+' avec '+l.cons:'Rappel prévu le '+frh(d),{c:1,r:st==='RDV fixé'?1:0});afterCall(st==='RDV fixé');return}
   if(e.target.closest('[data-slot]')){const b=e.target.closest('[data-slot]'),t=new Date(+b.dataset.slot),z=n=>String(n).padStart(2,'0');$('#dt').value=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+'T'+z(t.getHours())+':'+z(t.getMinutes());document.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('on',x===b));return}
   if(e.target.id==='endsess'){toast('Session terminée : '+sess.c+' appels, '+sess.r+' RDV');sess=null;fiche();return}
   if(e.target.closest('#aircall')){callAt=Date.now();const l=L().find(x=>x.id===cur);l.h.push({d:+new Date(),t:'Appel lancé via Aircall'});save();toast('Appel lancé dans Aircall');setTimeout(()=>{fiche();document.querySelector('.outs')?.scrollIntoView({block:'center'})},300);return}
@@ -458,7 +503,9 @@ document.addEventListener('click',e=>{
   const fbb=e.target.closest('[data-fb]');if(fbb){const[id,v]=fbb.dataset.fb.split('|'),l=L().find(x=>x.id==id);l.fb=v;if(v==='vu'){l.st='RDV vu';l.dos='En cours'}else l.st='Annulé';l.h.push({d:Date.now(),t:'Retour '+l.cons+' : '+(v==='vu'?'RDV vu':'RDV pas vu')});save();render();toast(v==='vu'?'RDV marqué vu, ajoute l\'avoir estimé':'RDV marqué pas vu');return}
   if(e.target.id==='showpw'){const c=$('#c-pw'),on=c.textContent===c.dataset.pw;c.textContent=on?'••••••••••••••••':c.dataset.pw;e.target.textContent=on?'Afficher le mot de passe':'Masquer le mot de passe';return}
   if(e.target.dataset.copy){const c=$('#'+e.target.dataset.copy),v=c.dataset.pw||c.textContent;try{navigator.clipboard.writeText(v).then(()=>toast('Copié'),()=>toast('Copie impossible, sélectionnez le texte'))}catch(_){toast('Copie impossible')}return}
-  const tb=e.target.closest('[data-tpl]');if(tb){TPL=tb.dataset.tpl;try{localStorage.setItem('crm-tpl2',TPL)}catch(_){}fiche();return}
+  const ss=e.target.closest('[data-sstep]');if(ss){SSTEP=+ss.dataset.sstep;fiche();return}
+  const af=e.target.closest('[data-actf]');if(af){ACTF=af.dataset.actf;fiche();return}
+  const ob=e.target.closest('[data-obj]');if(ob){const a=$('#objans'),t=['Le RDV dure 20 minutes par téléphone, je vous propose tôt le matin ou en fin de journée.','Non, le bilan est gratuit et sans engagement.','Si vous avez été salarié en Suisse, des cotisations ont été versées. Le conseiller vérifie avec vous.','Avec plaisir, et on cale déjà un créneau pour en parler.'][+ob.dataset.obj];a.hidden=false;a.textContent=t;document.querySelectorAll('.objb').forEach(b=>b.classList.toggle('on',b===ob));return}
   const stb=e.target.closest('[data-step]');if(stb){const i=L().findIndex(x=>x.id===cur),n=L()[(i+ +stb.dataset.step+L().length)%L().length];cur=n.id;callAt=null;fiche();scrollTo(0,0);return}
   if(e.target.dataset.copytel){try{navigator.clipboard.writeText(e.target.dataset.copytel.replace(/ /g,'')).then(()=>toast('Numéro copié'),()=>toast('Copie impossible'))}catch(_){toast('Copie impossible')}return}
   if(e.target.id==='endcall'){callAt=null;fiche();document.querySelector('.outs')?.scrollIntoView({block:'center',behavior:'smooth'});toast('Note le résultat de l\'appel');return}
